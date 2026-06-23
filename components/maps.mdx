@@ -124,6 +124,20 @@ This is especially useful on:
 * Location sections
 * Mobile landing pages
 
+## Use address directly
+
+```tsx id="dnmof97"
+<BoxpressdMap
+  showCard={false}
+  name="Stogies Cigar Lounge & Tap House"
+  address={"401 Chapin Rd, Suite B\nChapin, SC 29036"}
+  googleMapsUrl="https://www.google.com/maps/search/?api=1&query=401+Chapin+Rd+Suite+B+Chapin+SC+29036"
+  mapEmbedUrl="https://www.google.com/maps?q=401+Chapin+Rd+Suite+B+Chapin+SC+29036&z=14&output=embed"
+  height="100%"
+  className="absolute inset-0 h-full w-full"
+/>
+```
+
 ## Styling
 
 Map components inherit Boxpressd theme variables.
