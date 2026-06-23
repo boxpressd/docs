@@ -1,0 +1,340 @@
+---
+title: "Stogies Case Study"
+description: "A real-world Boxpressd Sites implementation for Stogies Cigar Lounge & Tap House in Chapin, South Carolina."
+---
+
+# Stogies Cigar Lounge & Tap House
+
+Stogies is one of the first production-ready websites built using the Boxpressd Sites SDK.
+
+This project demonstrates how a cigar lounge can combine Boxpressd events, reviews, sessions, checkins, maps, and business information into a modern, SEO-friendly website.
+
+## Overview
+
+### Business Type
+
+```ts
+{
+  businessType: "venue",
+  businessId: "stogies-chapin"
+}
+```
+
+### Features
+
+* Dynamic event listings
+* Event calendar
+* Review summaries
+* Community activity
+* Smoking session feed
+* Interactive map
+* Contact forms
+* Age verification
+* SEO-friendly server rendering
+
+---
+
+## Homepage
+
+The homepage combines static marketing content with dynamic Boxpressd data.
+
+### Sections
+
+```text
+Hero
+Featured Events
+Review Summary
+Community Activity
+Map
+Contact CTA
+```
+
+<Image
+  src="/images/examples/stogies-homepage.png"
+  alt="Stogies homepage screenshot"
+/>
+
+### Homepage Layout
+
+```tsx
+<BoxpressdReviewSummary />
+
+<BoxpressdEventList
+  status="upcoming"
+  limit={3}
+/>
+
+<BoxpressdSessionsFeed
+  limit={5}
+/>
+
+<BoxpressdMap />
+```
+
+---
+
+## Events Page
+
+The events page is one of the most important pages on the site.
+
+Upcoming events are rendered on the server for maximum SEO value.
+
+<Image
+  src="/images/examples/stogies-events-page.jpg"
+  alt="Stogies events page"
+  caption="Replace with actual events page screenshot."
+/>
+
+### Event Calendar
+
+```tsx
+<BoxpressdEventCalendar />
+```
+
+### Event Listing
+
+```tsx
+<BoxpressdEventList
+  status="upcoming"
+  layout="grid"
+/>
+```
+
+---
+
+## Humidor Page
+
+The humidor page introduces visitors to the lounge's walk-in humidor.
+
+<Image
+  src="/images/examples/stogies-humidor-page.jpg"
+  alt="Stogies humidor page"
+  caption="Replace with actual humidor page screenshot."
+/>
+
+### Featured Cigar Placeholder
+
+Future SDK component:
+
+```tsx
+<FeaturedCigars
+  limit={6}
+/>
+```
+
+### Humidor Inventory Placeholder
+
+Future SDK component:
+
+```tsx
+<HumidorInventoryGrid
+  featuredOnly
+/>
+```
+
+---
+
+## Community Activity
+
+One of the unique advantages of Boxpressd is the ability to display real community engagement.
+
+### Sessions
+
+```tsx
+<BoxpressdSessionsFeed
+  limit={10}
+/>
+```
+
+<Image
+  src="/images/examples/stogies-sessions.jpg"
+  alt="Stogies sessions feed"
+  caption="Replace with actual sessions feed screenshot."
+/>
+
+### checkins
+
+```tsx
+<BoxpressdCheckinsFeed
+  limit={10}
+/>
+```
+
+<Image
+  src="/images/examples/stogies-checkins.jpg"
+  alt="Stogies checkins feed"
+  caption="Replace with actual checkins screenshot."
+/>
+
+---
+
+## Contact Page
+
+The contact page combines business information with an interactive map.
+
+<Image
+  src="/images/examples/stogies-contact-page.jpg"
+  alt="Stogies contact page"
+  caption="Replace with actual contact page screenshot."
+/>
+
+### Map Component
+
+```tsx
+<BoxpressdMap
+  height={500}
+  showOverlay
+  showDirectionsLink
+/>
+```
+
+---
+
+## Server-Side Data Fetching
+
+The Stogies website uses server-side rendering wherever possible.
+
+### Events
+
+```tsx
+const events = await getBoxpressdEvents({
+  status: "upcoming",
+  limit: 6,
+})
+```
+
+### Sessions
+
+```tsx
+const sessions = await getBoxpressdSessions({
+  limit: 10,
+})
+```
+
+### checkins
+
+```tsx
+const checkins = await getBoxpressdCheckins({
+  limit: 10,
+})
+```
+
+### Parallel Fetching
+
+```tsx
+const [events, sessions, checkins] = await Promise.all([
+  getBoxpressdEvents({
+    status: "upcoming",
+    limit: 6,
+  }),
+  getBoxpressdSessions({
+    limit: 10,
+  }),
+  getBoxpressdCheckins({
+    limit: 10,
+  }),
+])
+```
+
+---
+
+## Interactive Components Roadmap
+
+The Stogies implementation will continue evolving alongside the SDK.
+
+The following planned components are strong candidates for future integrations.
+
+### Event Carousel
+
+```tsx
+<BoxpressdEventCarousel
+  status="upcoming"
+  limit={10}
+/>
+```
+
+<Image
+  src="/images/examples/placeholders/event-carousel.jpg"
+  alt="Event carousel placeholder"
+  caption="Future component concept."
+/>
+
+### Featured Cigars
+
+```tsx
+<FeaturedCigars
+  limit={6}
+/>
+```
+
+<Image
+  src="/images/examples/placeholders/featured-cigars.jpg"
+  alt="Featured cigars placeholder"
+  caption="Future component concept."
+/>
+
+### Community Leaderboard
+
+```tsx
+<CommunityLeaderboard
+  timeframe="month"
+/>
+```
+
+<Image
+  src="/images/examples/placeholders/community-leaderboard.jpg"
+  alt="Community leaderboard placeholder"
+  caption="Future component concept."
+/>
+
+### Lounge Activity Dashboard
+
+```tsx
+<LoungeActivityDashboard />
+```
+
+<Image
+  src="/images/examples/placeholders/lounge-dashboard.jpg"
+  alt="Lounge dashboard placeholder"
+  caption="Future component concept."
+/>
+
+### Featured Reviews
+
+```tsx
+<BoxpressdReviewFeed
+  limit={5}
+/>
+```
+
+<Image
+  src="/images/examples/placeholders/review-feed.jpg"
+  alt="Review feed placeholder"
+  caption="Future component concept."
+/>
+
+---
+
+## Why This Site Matters
+
+The Stogies project demonstrates the core vision of Boxpressd Sites:
+
+* Real business data
+* Real community engagement
+* Search-friendly content
+* AI-friendly content
+* Minimal developer setup
+* Reusable SDK components
+
+Instead of building custom integrations for every site, developers can assemble production-ready websites using a consistent set of Boxpressd-powered building blocks.
+
+---
+
+## Related Examples
+
+* Cigar Lounge Example
+* Cigar Brand Example
+* Retailer Example
+* Next.js SSR
+
+These examples demonstrate additional implementation patterns using the same SDK components.

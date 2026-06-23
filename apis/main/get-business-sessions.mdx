@@ -1,0 +1,166 @@
+---
+title: "Get Business Sessions"
+description: "Return recent smoke sessions for a Boxpressd venue or brand."
+api: "GET /{businessType}s/{businessId}/sessions"
+---
+
+Returns recent smoke sessions associated with a specific Boxpressd business.
+
+This endpoint is used internally by the Boxpressd Sites SDK when calling `getBoxpressdSessions` without a `cigarId`.
+
+<ParamField path="businessType" type="string" required>
+  The business type.
+
+  Supported values include `venue` and `brand`.
+</ParamField>
+
+<ParamField path="businessId" type="string" required>
+  The unique Boxpressd business identifier.
+</ParamField>
+
+<ParamField query="limit" type="number">
+  The maximum number of sessions to return.
+</ParamField>
+
+<ParamField query="offset" type="number">
+  The number of sessions to skip for pagination.
+</ParamField>
+
+<ParamField query="from" type="string">
+  Return sessions created on or after this ISO date.
+</ParamField>
+
+<ParamField query="to" type="string">
+  Return sessions created on or before this ISO date.
+</ParamField>
+
+<ParamField query="featured" type="boolean">
+  When supported, returns only featured sessions.
+</ParamField>
+
+## SDK Request
+
+```ts id="rm0a6k"
+const url = `${context.apiBaseUrl}/${context.businessType}s/${
+  context.businessId
+}/sessions${query ? `?${query}` : ""}`
+```
+
+## Example Request
+
+```bash id="c6q3hw"
+curl "https://api.boxpressd.com/venues/stogies-chapin/sessions?limit=10" \
+  -H "Authorization: Bearer YOUR_API_KEY"
+```
+
+## Example Response
+
+```json id="b0mk67"
+{
+  "data": [
+    {
+      "id": "ses_12345",
+      "createdAt": "2026-07-18T23:12:00.000Z",
+      "startedAt": "2026-07-18T22:00:00.000Z",
+      "endedAt": "2026-07-18T23:10:00.000Z",
+      "durationSeconds": 4200,
+      "rating": 4.8,
+      "note": "Excellent evening smoke.",
+      "user": {
+        "id": "usr_12345",
+        "displayName": "Trevor B.",
+        "avatarUrl": "https://cdn.boxpressd.com/users/usr_12345.jpg"
+      },
+      "cigar": {
+        "id": "cgr_12345",
+        "name": "Philosopher's Folly",
+        "brandName": "Example Cigars",
+        "imageUrl": "https://cdn.boxpressd.com/cigars/cgr_12345.jpg"
+      },
+      "venue": {
+        "id": "stogies-chapin",
+        "name": "Stogies Cigar Lounge & Tap House"
+      }
+    }
+  ],
+  "meta": {
+    "count": 1,
+    "limit": 10,
+    "offset": 0
+  }
+}
+```
+
+## Response
+
+<ResponseField name="data" type="BoxpressdSession[]" required>
+  The list of sessions returned for the requested business.
+</ResponseField>
+
+<ResponseField name="data.id" type="string" required>
+  The unique session identifier.
+</ResponseField>
+
+<ResponseField name="data.createdAt" type="string" required>
+  The date and time the session was created as an ISO string.
+</ResponseField>
+
+<ResponseField name="data.startedAt" type="string">
+  The date and time the session started as an ISO string.
+</ResponseField>
+
+<ResponseField name="data.endedAt" type="string">
+  The date and time the session ended as an ISO string.
+</ResponseField>
+
+<ResponseField name="data.durationSeconds" type="number">
+  The total session duration in seconds.
+</ResponseField>
+
+<ResponseField name="data.rating" type="number">
+  Optional rating associated with the session.
+</ResponseField>
+
+<ResponseField name="data.note" type="string">
+  Optional public note associated with the session.
+</ResponseField>
+
+<ResponseField name="data.user" type="object" required>
+  The public user summary associated with the session.
+</ResponseField>
+
+<ResponseField name="data.user.displayName" type="string" required>
+  The public display name for the user.
+</ResponseField>
+
+<ResponseField name="data.user.avatarUrl" type="string">
+  The user's public avatar URL, when available.
+</ResponseField>
+
+<ResponseField name="data.cigar" type="object">
+  The cigar associated with the session.
+</ResponseField>
+
+<ResponseField name="data.cigar.id" type="string">
+  The cigar identifier.
+</ResponseField>
+
+<ResponseField name="data.cigar.name" type="string">
+  The cigar display name.
+</ResponseField>
+
+<ResponseField name="data.cigar.brandName" type="string">
+  The cigar brand display name.
+</ResponseField>
+
+<ResponseField name="data.cigar.imageUrl" type="string">
+  The cigar image URL.
+</ResponseField>
+
+<ResponseField name="data.venue" type="object">
+  The venue associated with the session, when available.
+</ResponseField>
+
+<ResponseField name="meta" type="object">
+  Pagination and result metadata.
+</ResponseField>

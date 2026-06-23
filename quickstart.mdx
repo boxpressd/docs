@@ -1,47 +1,133 @@
 ---
 title: "Quickstart"
-description: "Begin with a guide on the fastest path to a successful outcome"
+description: "Get up and running with the Boxpressd Sites SDK in minutes."
 ---
 
-Describe how someone begins using your product. What is the first thing they need to do? Are there any prerequisites?
+The Boxpressd Sites SDK allows developers to build custom websites for cigar lounges, brands, and other businesses using real-time data from the Boxpressd platform.
 
-A quickstart should take someone from zero to using your product. They'll get a quick win and a sense of what they can accomplish.
+Whether you're a Boxpressd partner agency, an in-house developer, or a third-party contractor, this guide will walk you through installing the SDK, connecting it to a business account, and displaying your first Boxpressd data.
 
 ## Prerequisites
 
-Before you begin, you must have:
+Before you begin, you'll need:
 
-- Requirement one (for example, Node.js 18+, a free account, an API key)
-- Requirement two (for example, a compatible device, a compatible browser, a compatible operating system)
+* Node.js 18+ (recommended)
+* React 18+ or Next.js 14+
+* Access to a Boxpressd business account
+* A Boxpressd Sites SDK API Key
 
-## Get started
+### Obtaining an API Key
 
-<Steps>
-  <Step title="Install">
-    Describe how to install your product or sign up.
+API keys are issued through the Boxpressd platform:
 
-    ```bash
-    npm install your-package
-    ```
-  </Step>
-  <Step title="Configure">
-    Describe any setup or configuration needed before first use.
+* **Boxpressd staff** can generate API keys through the Boxpressd administration panel.
+* **Business owners and managers** can generate API keys through the Business Manager portal and provide them to their development team.
+* **Agencies and third-party developers** should request an API key from the business they are building for.
 
-    ```bash
-    your-cli init
-    ```
-  </Step>
-  <Step title="Run it">
-    Show the first thing a user does to see it working.
+Your API key determines which business data the SDK can access and automatically resolves the associated venue or brand context.
 
-    ```bash
-    your-cli start
-    ```
-  </Step>
-</Steps>
+## Install the SDK
+
+The Boxpressd Sites SDK is currently distributed through GitHub Packages.
+
+Configure GitHub Packages access using your GitHub Personal Access Token and install the SDK:
+
+```bash
+npm install @boxpressd/sites-sdk
+```
+
+If you have not previously configured GitHub Packages, see the installation guide for setting up authentication in your project's `.npmrc`.
+
+## Configure the Provider
+
+Wrap your application with the `BoxpressdProvider` and provide your API key.
+
+```tsx
+import { BoxpressdProvider } from "@boxpressd/sites-sdk"
+
+export default function App() {
+  return (
+    <BoxpressdProvider apiKey={process.env.NEXT_PUBLIC_BOXPRESSD_API_KEY!}>
+      {/* Your application */}
+    </BoxpressdProvider>
+  )
+}
+```
+
+Store your API key in an environment variable:
+
+```env
+NEXT_PUBLIC_BOXPRESSD_API_KEY=your_api_key
+```
+
+## Display Your First Data
+
+The SDK includes prebuilt components for events, reviews, maps, ratings, check-ins, and more.
+
+Here's a simple example that displays upcoming events:
+
+```tsx
+import { BoxpressdEventList } from "@boxpressd/sites-sdk/events"
+
+export default function EventsPage() {
+  return (
+    <BoxpressdEventList
+      status="upcoming"
+      limit={5}
+    />
+  )
+}
+```
+
+The SDK will automatically determine which business to load based on the API key provided to the provider.
+
+## Customize the Theme
+
+The provider supports theme overrides using Boxpressd CSS variables.
+
+```tsx
+<BoxpressdProvider
+  apiKey={process.env.NEXT_PUBLIC_BOXPRESSD_API_KEY!}
+  theme={{
+    primaryColor: "#8B5E3C",
+    borderRadius: "12px",
+  }}
+>
+  {children}
+</BoxpressdProvider>
+```
+
+You can also override any `--bxp-*` CSS variables directly within your application stylesheets.
+
+## Available Components
+
+The SDK currently includes:
+
+* Event calendars and event listings
+* Event detail cards
+* Reviews and rating summaries
+* Check-in activity feeds
+* Session activity widgets
+* Interactive maps
+* Strength indicators
+* Badges and UI components
+* Age verification components
+
+Additional business-specific components are continually being added.
+
+## Next Steps
+
+Now that you've connected the SDK:
+
+1. Configure your site's theme and branding.
+2. Add event, review, and activity components.
+3. Connect contact forms and marketing tools.
+4. Deploy your website.
+
+Continue with the guides below to learn about business context, theming, available components, and data APIs.
 
 <Tip>
-  Give people a way to get help. This could be a link to a support page, a chat with a customer support agent, or a forum for your product.
+  Need help getting an API key or setting up a project?
 
-  Example: Need help? Reach out to us at [support@yourcompany.com](mailto:support@yourcompany.com).
+  Contact your Boxpressd representative or visit the Boxpressd Help Center for support and implementation guidance.
 </Tip>

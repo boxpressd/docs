@@ -1,0 +1,184 @@
+---
+title: "Checkins"
+description: "Fetch and display Boxpressd venue checkins using SDK server functions and React hooks."
+---
+
+Use the Boxpressd Sites SDK to display recent checkin activity for the venue associated with your API key.
+
+checkins are currently a venue-focused feature. If the resolved business context is not a venue, the SDK may return an empty list or report that checkins are unavailable for that business type.
+
+## Server Function
+
+Use `getBoxpressdCheckins` when fetching checkins in server components, loaders, API routes, or other server-side code.
+
+```tsx id="ra0x9w"
+import { getBoxpressdCheckins } from "@boxpressd/sites-sdk/checkins"
+
+export default async function CheckinsPage() {
+  const checkins = await getBoxpressdCheckins({
+    limit: 10
+  })
+
+  return (
+    <section>
+      {checkins.map((checkin) => (
+        <article key={checkin.id}>
+          <p>{checkin.user.displayName} checked in</p>
+          <p>{checkin.createdAt}</p>
+        </article>
+      ))}
+    </section>
+  )
+}
+```
+
+## Function Signature
+
+```ts id="h3ok16"
+getBoxpressdCheckins(options?: GetBoxpressdCheckinsOptions): Promise<BoxpressdCheckin[]>
+```
+
+## Options
+
+| Option   | Type     | Description                                             |
+| -------- | -------- | ------------------------------------------------------- |
+| `limit`  | `number` | Limits the number of checkins returned.                |
+| `offset` | `number` | Skips a number of checkins for pagination.             |
+| `from`   | `string` | ISO date string used to return checkins after a date.  |
+| `to`     | `string` | ISO date string used to return checkins before a date. |
+
+## React Hook
+
+Use `useCheckins` when fetching checkins from client components.
+
+```tsx id="b6dfcd"
+"use client"
+
+import { useCheckins } from "@boxpressd/sites-sdk/checkins"
+
+export function RecentCheckins() {
+  const {
+    data: checkins,
+    isLoading,
+    error
+  } = useCheckins({
+    limit: 10
+  })
+
+  if (isLoading) {
+    return <p>Loading checkins...</p>
+  }
+
+  if (error) {
+    return <p>Unable to load checkins.</p>
+  }
+
+  return (
+    <section>
+      {checkins?.map((checkin) => (
+        <article key={checkin.id}>
+          <p>{checkin.user.displayName} checked in</p>
+          <p>{checkin.createdAt}</p>
+        </article>
+      ))}
+    </section>
+  )
+}
+```
+
+## Hook Signature
+
+```ts id="dvjr6m"
+useCheckins(options?: UseCheckinsOptions): {
+  data: BoxpressdCheckin[] | undefined
+  isLoading: boolean
+  error: Error | null
+  refetch: () => void
+}
+```
+
+<Note>
+  `useCheckins` is planned for the SDK and may not be available until a future release.
+</Note>
+
+## checkin Object
+
+```ts id="tk9mpi"
+type BoxpressdCheckin = {
+  id: string
+  createdAt: string
+  note?: string
+  rating?: number
+  user: {
+    id?: string
+    displayName: string
+    avatarUrl?: string
+  }
+  venue?: {
+    id: string
+    name: string
+  }
+}
+```
+
+## Username Fallback
+
+The SDK normalizes user display names when checkin data is returned.
+
+The display name is resolved in this order:
+
+```ts id="fgytt4"
+display_name → first_name + last initial → "Boxpressd User"
+```
+
+This ensures public website components can show friendly activity even when a user profile has limited public information.
+
+## Example: Recent Activity Feed
+
+```tsx id="y24vk7"
+const checkins = await getBoxpressdCheckins({
+  limit: 5
+})
+```
+
+## Example: Paginated checkins
+
+```tsx id="rxasfi"
+const checkins = await getBoxpressdCheckins({
+  limit: 20,
+  offset: 20
+})
+```
+
+## Related API Endpoint
+
+Internally, this SDK helper calls the Boxpressd API endpoint for the resolved venue:
+
+```txt id="5j2d1c"
+GET /venues/{businessId}/checkins
+```
+
+For example:
+
+```txt id="dx5ezt"
+GET /venues/stogies-chapin/checkins?limit=10
+```
+
+Most SDK users should use `getBoxpressdCheckins` or `useCheckins` instead of calling the API directly.
+
+## Best Practices
+
+* Use checkins as social proof on venue websites.
+* Keep public activity feeds short and recent.
+* Avoid exposing sensitive user details.
+* Use the SDK's normalized display name instead of manually building user names.
+* Gracefully hide the section when no checkins are available.
+
+## Next Steps
+
+Continue to:
+
+* Sessions
+* Events
+* Components Overview
+* API Reference

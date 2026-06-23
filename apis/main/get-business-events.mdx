@@ -1,0 +1,152 @@
+---
+title: "Get Business Events"
+description: "Return events for a Boxpressd venue or brand."
+api: "GET /{businessType}s/{businessId}/events"
+---
+
+Returns events for a specific Boxpressd business.
+
+This endpoint is used internally by the Boxpressd Sites SDK when calling `getBoxpressdEvents` or `useEvents`.
+
+<ParamField path="businessType" type="string" required>
+  The business type.
+
+  Supported values include `venue` and `brand`.
+
+  The SDK automatically pluralizes this value when building the request path.
+</ParamField>
+
+<ParamField path="businessId" type="string" required>
+  The unique Boxpressd business identifier.
+</ParamField>
+
+<ParamField query="status" type="string">
+  Filter events by status.
+
+  Supported values include `upcoming`, `past`, and `all`.
+</ParamField>
+
+<ParamField query="limit" type="number">
+  The maximum number of events to return.
+</ParamField>
+
+<ParamField query="offset" type="number">
+  The number of events to skip for pagination.
+</ParamField>
+
+<ParamField query="featured" type="boolean">
+  When supported, returns only featured events.
+</ParamField>
+
+<ParamField query="from" type="string">
+  Return events starting on or after this ISO date.
+</ParamField>
+
+<ParamField query="to" type="string">
+  Return events starting on or before this ISO date.
+</ParamField>
+
+## Example Request
+
+```bash
+curl "https://api.boxpressd.com/venues/stogies-chapin/events?status=upcoming&limit=6" \
+  -H "Authorization: Bearer YOUR_API_KEY"
+```
+
+## Example Response
+
+```json
+{
+  "data": [
+    {
+      "id": "evt_12345",
+      "title": "Cigar Night",
+      "description": "Join us for an evening of premium cigars, drinks, and community.",
+      "startsAt": "2026-07-18T23:00:00.000Z",
+      "endsAt": "2026-07-19T02:00:00.000Z",
+      "timezone": "America/New_York",
+      "locationName": "Stogies Cigar Lounge & Tap House",
+      "address": "Chapin, SC",
+      "imageUrl": "https://cdn.boxpressd.com/events/evt_12345.jpg",
+      "featured": true,
+      "externalUrl": null,
+      "ticketUrl": null
+    }
+  ],
+  "meta": {
+    "count": 1,
+    "limit": 6,
+    "offset": 0
+  }
+}
+```
+
+## Response
+
+<ResponseField name="data" type="BoxpressdEvent[]" required>
+  The list of events returned for the requested business.
+</ResponseField>
+
+<ResponseField name="data.id" type="string" required>
+  The unique event identifier.
+</ResponseField>
+
+<ResponseField name="data.title" type="string" required>
+  The event title.
+</ResponseField>
+
+<ResponseField name="data.description" type="string">
+  The event description.
+</ResponseField>
+
+<ResponseField name="data.startsAt" type="string" required>
+  The event start date and time as an ISO string.
+</ResponseField>
+
+<ResponseField name="data.endsAt" type="string">
+  The event end date and time as an ISO string.
+</ResponseField>
+
+<ResponseField name="data.timezone" type="string">
+  The timezone associated with the event.
+</ResponseField>
+
+<ResponseField name="data.locationName" type="string">
+  The display name of the event location.
+</ResponseField>
+
+<ResponseField name="data.address" type="string">
+  The event address or location summary.
+</ResponseField>
+
+<ResponseField name="data.imageUrl" type="string">
+  The event image URL.
+</ResponseField>
+
+<ResponseField name="data.featured" type="boolean">
+  Whether the event is featured.
+</ResponseField>
+
+<ResponseField name="data.externalUrl" type="string">
+  An optional external event URL.
+</ResponseField>
+
+<ResponseField name="data.ticketUrl" type="string">
+  An optional ticket or registration URL.
+</ResponseField>
+
+<ResponseField name="meta" type="object">
+  Pagination and result metadata.
+</ResponseField>
+
+<ResponseField name="meta.count" type="number">
+  The number of events returned.
+</ResponseField>
+
+<ResponseField name="meta.limit" type="number">
+  The requested result limit.
+</ResponseField>
+
+<ResponseField name="meta.offset" type="number">
+  The requested pagination offset.
+</ResponseField>

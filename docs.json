@@ -1,36 +1,82 @@
 {
   "$schema": "https://mintlify.com/docs.json",
-  "theme": "mint",
-  "name": "Mintlify Starter Kit",
+  "theme": "maple",
+  "name": "Boxpressd SDK",
   "colors": {
-    "primary": "#16A34A",
-    "light": "#07C983",
-    "dark": "#15803D"
+    "primary": "#d3a966",
+    "light": "#d3a966",
+    "dark": "#d3a966"
   },
   "favicon": "/favicon.svg",
   "navigation": {
     "pages": [
       {
         "group": "Getting Started",
+        "public": true,
         "pages": [
           "index",
-          "quickstart"
+          "quickstart",
+          "installation",
+          "authentication"
+        ]
+      },
+      {
+        "group": "Core Concepts",
+        "public": true,
+        "pages": [
+          "provider",
+          "business-context",
+          "theming"
+        ]
+      },
+      {
+        "group": "Components",
+        "public": true,
+        "pages": [
+          "components/overview",
+          "components/events",
+          "components/reviews",
+          "components/maps",
+          "components/checkins",
+          "components/sessions",
+          "components/age-verification"
+        ]
+      },
+      {
+        "group": "Data Fetching",
+        "public": true,
+        "pages": [
+          "apis/sites/events",
+          "apis/sites/checkins",
+          "apis/sites/sessions"
+        ]
+      },
+      {
+        "group": "API Reference",
+        "public": false,
+        "pages": [
+          "apis/main/get-brand",
+          "apis/main/get-venue",
+          "apis/main/get-checkins",
+          "apis/main/get-business-events",
+          "apis/main/get-business-sessions",
+          "apis/main/get-cigar-sessions"
+        ]
+      },
+      {
+        "group": "Examples",
+        "public": true,
+        "pages": [
+          "examples/lounge-site",
+          "examples/brand-site",
+          "examples/retailer-site",
+          "examples/stogies-site",
+          "examples/nextjs-ssr"
         ]
       }
     ],
     "global": {
-      "anchors": [
-        {
-          "anchor": "Documentation",
-          "href": "https://mintlify.com/docs",
-          "icon": "book-open-cover"
-        },
-        {
-          "anchor": "Blog",
-          "href": "https://mintlify.com/blog",
-          "icon": "newspaper"
-        }
-      ]
+      "anchors": []
     }
   },
   "logo": {
@@ -40,14 +86,18 @@
   "navbar": {
     "links": [
       {
-        "label": "Support",
-        "href": "mailto:hi@mintlify.com"
+        "label": "Help Center",
+        "href": "https://help.boxpressd.com"
+      },
+      {
+        "label": "Boxpressd",
+        "href": "https://boxpressd.com"
       }
     ],
     "primary": {
       "type": "button",
-      "label": "Dashboard",
-      "href": "https://app.mintlify.com"
+      "label": "Business Manager",
+      "href": "https://business.boxpressd.com"
     }
   },
   "contextual": {
@@ -64,9 +114,9 @@
   },
   "footer": {
     "socials": {
-      "x": "https://x.com/mintlify",
-      "github": "https://github.com/mintlify",
-      "linkedin": "https://linkedin.com/company/mintlify"
+      "x": "https://x.com/boxpressd",
+      "github": "https://github.com/boxpressd",
+      "linkedin": "https://linkedin.com/company/boxpressd"
     }
   }
 }

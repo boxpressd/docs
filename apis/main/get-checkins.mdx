@@ -1,0 +1,175 @@
+---
+title: "Get Checkins"
+description: "Return recent checkins for a Boxpressd venue."
+api: "GET /venues/{businessId}/checkins"
+---
+
+Returns recent checkins for a specific Boxpressd venue.
+
+This endpoint is used internally by the Boxpressd Sites SDK when calling `getBoxpressdCheckins` or `useCheckins`.
+
+<Note>
+  checkins are currently venue-specific. The SDK only calls this endpoint when the resolved business context is a `venue`.
+</Note>
+
+<ParamField path="businessId" type="string" required>
+  The unique Boxpressd venue identifier.
+</ParamField>
+
+<ParamField query="limit" type="number">
+  The maximum number of checkins to return.
+</ParamField>
+
+<ParamField query="offset" type="number">
+  The number of checkins to skip for pagination.
+</ParamField>
+
+<ParamField query="from" type="string">
+  Return checkins created on or after this ISO date.
+</ParamField>
+
+<ParamField query="to" type="string">
+  Return checkins created on or before this ISO date.
+</ParamField>
+
+## SDK Request
+
+The SDK builds this request from the resolved business context:
+
+```ts id="yu1igw"
+const url = `${context.apiBaseUrl}/venues/${context.businessId}/checkins${
+  query ? `?${query}` : ""
+}`
+```
+
+For example:
+
+```txt id="72umqw"
+GET https://api.boxpressd.com/venues/stogies-chapin/checkins?limit=10
+```
+
+## Example Request
+
+```bash id="a8hj98"
+curl "https://api.boxpressd.com/venues/stogies-chapin/checkins?limit=10" \
+  -H "Authorization: Bearer YOUR_API_KEY"
+```
+
+## Example Response
+
+```json id="kk008q"
+{
+  "data": [
+    {
+      "id": "chk_12345",
+      "createdAt": "2026-07-18T22:14:00.000Z",
+      "note": "Great night at the lounge.",
+      "rating": 5,
+      "user": {
+        "id": "usr_12345",
+        "displayName": "Trevor B.",
+        "avatarUrl": "https://cdn.boxpressd.com/users/usr_12345.jpg"
+      },
+      "venue": {
+        "id": "stogies-chapin",
+        "name": "Stogies Cigar Lounge & Tap House"
+      }
+    }
+  ],
+  "meta": {
+    "count": 1,
+    "limit": 10,
+    "offset": 0
+  }
+}
+```
+
+## Response
+
+<ResponseField name="data" type="BoxpressdCheckin[]" required>
+  The list of checkins returned for the requested venue.
+</ResponseField>
+
+<ResponseField name="data.id" type="string" required>
+  The unique checkin identifier.
+</ResponseField>
+
+<ResponseField name="data.createdAt" type="string" required>
+  The date and time the checkin was created as an ISO string.
+</ResponseField>
+
+<ResponseField name="data.note" type="string">
+  Optional public note associated with the checkin.
+</ResponseField>
+
+<ResponseField name="data.rating" type="number">
+  Optional rating associated with the checkin.
+</ResponseField>
+
+<ResponseField name="data.user" type="object" required>
+  The public user summary associated with the checkin.
+</ResponseField>
+
+<ResponseField name="data.user.id" type="string">
+  The user identifier, when available.
+</ResponseField>
+
+<ResponseField name="data.user.displayName" type="string" required>
+  The public display name for the user.
+
+  The SDK normalizes this value using the fallback order `display_name → first_name + last initial → "Boxpressd User"`.
+</ResponseField>
+
+<ResponseField name="data.user.avatarUrl" type="string">
+  The user's public avatar URL, when available.
+</ResponseField>
+
+<ResponseField name="data.venue" type="object">
+  The venue summary associated with the checkin.
+</ResponseField>
+
+<ResponseField name="data.venue.id" type="string">
+  The venue identifier.
+</ResponseField>
+
+<ResponseField name="data.venue.name" type="string">
+  The venue display name.
+</ResponseField>
+
+<ResponseField name="meta" type="object">
+  Pagination and result metadata.
+</ResponseField>
+
+<ResponseField name="meta.count" type="number">
+  The number of checkins returned.
+</ResponseField>
+
+<ResponseField name="meta.limit" type="number">
+  The requested result limit.
+</ResponseField>
+
+<ResponseField name="meta.offset" type="number">
+  The requested pagination offset.
+</ResponseField>
+
+## Related SDK Helpers
+
+Most public SDK implementations should use the SDK helper or hook instead of calling this endpoint directly.
+
+```ts id="i2sf4w"
+import { getBoxpressdCheckins } from "@boxpressd/sites-sdk/checkins"
+
+const checkins = await getBoxpressdCheckins({
+  limit: 10
+})
+```
+
+```tsx id="00t9vk"
+"use client"
+
+import { useCheckins } from "@boxpressd/sites-sdk/checkins"
+
+const { data, isLoading, error } = useCheckins({
+  limit: 10
+})
+```
