@@ -53,29 +53,44 @@
         "groups": [
           {
             "group": "Getting started",
-            "pages": ["index", "quickstart", "installation", "authentication"]
+            "pages": [
+              "sites-sdk/overview",
+              "sites-sdk/quickstart",
+              "sites-sdk/installation",
+              "sites-sdk/authentication"
+            ]
           },
           {
             "group": "Core concepts",
-            "pages": ["provider", "business-context", "theming"]
+            "pages": [
+              "sites-sdk/provider",
+              "sites-sdk/business-context",
+              "sites-sdk/theming"
+            ]
           },
           {
             "group": "Components",
             "pages": [
-              "components/overview", "components/events", "components/reviews",
-              "components/maps", "components/checkins", "components/sessions",
-              "components/age-verification"
+              "sites-sdk/components/overview", "sites-sdk/components/events",
+              "sites-sdk/components/reviews", "sites-sdk/components/maps",
+              "sites-sdk/components/checkins", "sites-sdk/components/sessions",
+              "sites-sdk/components/age-verification"
             ]
           },
           {
             "group": "Data fetching",
-            "pages": ["apis/sites/events", "apis/sites/checkins", "apis/sites/sessions"]
+            "pages": [
+              "sites-sdk/apis/sites/events",
+              "sites-sdk/apis/sites/checkins",
+              "sites-sdk/apis/sites/sessions"
+            ]
           },
           {
             "group": "Examples",
             "pages": [
-              "examples/lounge-site", "examples/brand-site", "examples/retailer-site",
-              "examples/stogies-site", "examples/nextjs-ssr"
+              "sites-sdk/examples/lounge-site", "sites-sdk/examples/brand-site",
+              "sites-sdk/examples/retailer-site", "sites-sdk/examples/stogies-site",
+              "sites-sdk/examples/nextjs-ssr"
             ]
           }
         ]
@@ -85,6 +100,18 @@
       "anchors": []
     }
   },
+  "redirects": [
+    { "source": "/quickstart", "destination": "/sites-sdk/quickstart" },
+    { "source": "/installation", "destination": "/sites-sdk/installation" },
+    { "source": "/authentication", "destination": "/sites-sdk/authentication" },
+    { "source": "/provider", "destination": "/sites-sdk/provider" },
+    { "source": "/business-context", "destination": "/sites-sdk/business-context" },
+    { "source": "/theming", "destination": "/sites-sdk/theming" },
+    { "source": "/components/:path*", "destination": "/sites-sdk/components/:path*" },
+    { "source": "/apis/sites/:path*", "destination": "/sites-sdk/apis/sites/:path*" },
+    { "source": "/apis/main/:path*", "destination": "/sites-sdk/apis/main/:path*" },
+    { "source": "/examples/:path*", "destination": "/sites-sdk/examples/:path*" }
+  ],
   "logo": {
     "light": "/logo/light.svg",
     "dark": "/logo/dark.svg"
