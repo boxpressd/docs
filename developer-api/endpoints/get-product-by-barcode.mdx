@@ -1,0 +1,19 @@
+---
+title: "Look up a barcode"
+description: "Look up published products and cigar contents by barcode."
+api: "GET /v1/products/barcode/{barcode}"
+---
+
+<ParamField header="x-boxpressd-key" type="string" required>
+  Your developer application key.
+</ParamField>
+<ParamField path="barcode" type="string" required>
+  A barcode containing 6 through 32 digits. Non-digit characters are removed before lookup.
+</ParamField>
+
+```bash
+curl "https://api.boxpressd.com/v1/products/barcode/012345678901" \
+  --header "x-boxpressd-key: $BOXPRESSD_DEVELOPER_API_KEY"
+```
+
+The response contains the normalized barcode and a `products` array. Each product includes `contents`; a sampler can contain zero, one, or multiple linked cigars. No published match returns `404 not_found`.

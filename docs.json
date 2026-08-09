@@ -1,7 +1,7 @@
 {
   "$schema": "https://mintlify.com/docs.json",
   "theme": "maple",
-  "name": "Boxpressd SDK",
+  "name": "Boxpressd Developer Documentation",
   "colors": {
     "primary": "#d3a966",
     "light": "#d3a966",
@@ -9,69 +9,75 @@
   },
   "favicon": "/favicon.svg",
   "navigation": {
-    "pages": [
+    "products": [
       {
-        "group": "Getting Started",
-        "public": true,
-        "pages": [
-          "index",
-          "quickstart",
-          "installation",
-          "authentication"
+        "product": "Boxpressd API",
+        "description": "Build with the Boxpressd REST and GraphQL APIs.",
+        "icon": "brackets-curly",
+        "groups": [
+          {
+            "group": "Getting started",
+            "pages": [
+              "developer-api/overview",
+              "developer-api/quickstart",
+              "developer-api/authentication",
+              "developer-api/oauth"
+            ]
+          },
+          {
+            "group": "API guides",
+            "pages": [
+              "developer-api/rest",
+              "developer-api/graphql",
+              "developer-api/mcp"
+            ]
+          },
+          {
+            "group": "REST reference",
+            "pages": [
+              "developer-api/endpoints/search-cigars",
+              "developer-api/endpoints/get-cigar",
+              "developer-api/endpoints/resolve-cigar",
+              "developer-api/endpoints/get-product-by-barcode",
+              "developer-api/endpoints/get-product",
+              "developer-api/endpoints/get-current-user",
+              "developer-api/endpoints/create-match"
+            ]
+          }
         ]
       },
       {
-        "group": "Core Concepts",
-        "public": true,
-        "pages": [
-          "provider",
-          "business-context",
-          "theming"
-        ]
-      },
-      {
-        "group": "Components",
-        "public": true,
-        "pages": [
-          "components/overview",
-          "components/events",
-          "components/reviews",
-          "components/maps",
-          "components/checkins",
-          "components/sessions",
-          "components/age-verification"
-        ]
-      },
-      {
-        "group": "Data Fetching",
-        "public": true,
-        "pages": [
-          "apis/sites/events",
-          "apis/sites/checkins",
-          "apis/sites/sessions"
-        ]
-      },
-      {
-        "group": "API Reference",
-        "public": false,
-        "pages": [
-          "apis/main/get-brand",
-          "apis/main/get-venue",
-          "apis/main/get-checkins",
-          "apis/main/get-business-events",
-          "apis/main/get-business-sessions",
-          "apis/main/get-cigar-sessions"
-        ]
-      },
-      {
-        "group": "Examples",
-        "public": true,
-        "pages": [
-          "examples/lounge-site",
-          "examples/brand-site",
-          "examples/retailer-site",
-          "examples/stogies-site",
-          "examples/nextjs-ssr"
+        "product": "Boxpressd Sites SDK",
+        "description": "Add Boxpressd widgets, tools, and data to a business website.",
+        "icon": "window",
+        "groups": [
+          {
+            "group": "Getting started",
+            "pages": ["index", "quickstart", "installation", "authentication"]
+          },
+          {
+            "group": "Core concepts",
+            "pages": ["provider", "business-context", "theming"]
+          },
+          {
+            "group": "Components",
+            "pages": [
+              "components/overview", "components/events", "components/reviews",
+              "components/maps", "components/checkins", "components/sessions",
+              "components/age-verification"
+            ]
+          },
+          {
+            "group": "Data fetching",
+            "pages": ["apis/sites/events", "apis/sites/checkins", "apis/sites/sessions"]
+          },
+          {
+            "group": "Examples",
+            "pages": [
+              "examples/lounge-site", "examples/brand-site", "examples/retailer-site",
+              "examples/stogies-site", "examples/nextjs-ssr"
+            ]
+          }
         ]
       }
     ],
@@ -96,8 +102,8 @@
     ],
     "primary": {
       "type": "button",
-      "label": "Business Manager",
-      "href": "https://business.boxpressd.com"
+      "label": "Developer dashboard",
+      "href": "https://developers.boxpressd.com"
     }
   },
   "contextual": {
