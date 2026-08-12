@@ -22,12 +22,47 @@ Use resolution when you have imperfect text rather than a Boxpressd public ID.
   Number of candidates from 1 through 10.
 </ParamField>
 
-```bash
+<CodeGroup>
+```bash cURL
 curl "https://api.boxpressd.com/v1/cigars/resolve" \
   --request POST \
   --header "content-type: application/json" \
   --header "x-boxpressd-key: $BOXPRESSD_DEVELOPER_API_KEY" \
   --data '{"brand":"Drew Estate","name":"Liga Privada No. 9"}'
 ```
+
+```javascript Fetch
+const response = await fetch("https://api.boxpressd.com/v1/cigars/resolve", {
+  method: "POST",
+  headers: {
+    "content-type": "application/json",
+    "x-boxpressd-key": process.env.BOXPRESSD_DEVELOPER_API_KEY,
+  },
+  body: JSON.stringify({
+    brand: "Drew Estate",
+    name: "Liga Privada No. 9",
+  }),
+});
+
+const candidates = await response.json();
+```
+
+```javascript Axios
+import axios from "axios";
+
+const { data: candidates } = await axios.post(
+  "https://api.boxpressd.com/v1/cigars/resolve",
+  {
+    brand: "Drew Estate",
+    name: "Liga Privada No. 9",
+  },
+  {
+    headers: {
+      "x-boxpressd-key": process.env.BOXPRESSD_DEVELOPER_API_KEY,
+    },
+  },
+);
+```
+</CodeGroup>
 
 The response contains `match`, ordered `candidates`, and a `resolved` boolean. The API does not currently return a confidence score.

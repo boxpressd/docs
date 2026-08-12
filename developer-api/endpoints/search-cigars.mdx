@@ -22,11 +22,46 @@ Searches published cigars with deterministic ranking.
   Opaque `endCursor` returned by the previous page.
 </ParamField>
 
-```bash
+<CodeGroup>
+```bash cURL
 curl --get "https://api.boxpressd.com/v1/cigars/search" \
   --header "x-boxpressd-key: $BOXPRESSD_DEVELOPER_API_KEY" \
   --data-urlencode "q=liga privada" \
   --data-urlencode "limit=20"
 ```
+
+```javascript Fetch
+const url = new URL("https://api.boxpressd.com/v1/cigars/search");
+url.search = new URLSearchParams({
+  q: "liga privada",
+  limit: "20",
+}).toString();
+
+const response = await fetch(url, {
+  headers: {
+    "x-boxpressd-key": process.env.BOXPRESSD_DEVELOPER_API_KEY,
+  },
+});
+
+const cigars = await response.json();
+```
+
+```javascript Axios
+import axios from "axios";
+
+const { data: cigars } = await axios.get(
+  "https://api.boxpressd.com/v1/cigars/search",
+  {
+    params: {
+      q: "liga privada",
+      limit: 20,
+    },
+    headers: {
+      "x-boxpressd-key": process.env.BOXPRESSD_DEVELOPER_API_KEY,
+    },
+  },
+);
+```
+</CodeGroup>
 
 The response contains a `data` array and `pagination` with `hasNextPage` and `endCursor`.

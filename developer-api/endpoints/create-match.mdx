@@ -8,3 +8,37 @@ tag: "Coming soon"
 This authenticated route is reserved for hosted cigar matching. It currently returns `501 Not Implemented` and does not consume a billable usage unit.
 
 Use [cigar text resolution](/developer-api/endpoints/resolve-cigar) for deterministic ranked candidates today.
+
+<CodeGroup>
+```bash cURL
+curl "https://api.boxpressd.com/v1/matches" \
+  --request POST \
+  --header "x-boxpressd-key: $BOXPRESSD_DEVELOPER_API_KEY"
+```
+
+```javascript Fetch
+const response = await fetch("https://api.boxpressd.com/v1/matches", {
+  method: "POST",
+  headers: {
+    "x-boxpressd-key": process.env.BOXPRESSD_DEVELOPER_API_KEY,
+  },
+});
+
+const error = await response.json();
+```
+
+```javascript Axios
+import axios from "axios";
+
+const response = await axios.post(
+  "https://api.boxpressd.com/v1/matches",
+  undefined,
+  {
+    headers: {
+      "x-boxpressd-key": process.env.BOXPRESSD_DEVELOPER_API_KEY,
+    },
+    validateStatus: () => true,
+  },
+);
+```
+</CodeGroup>

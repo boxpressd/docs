@@ -11,9 +11,37 @@ api: "GET /v1/products/barcode/{barcode}"
   A barcode containing 6 through 32 digits. Non-digit characters are removed before lookup.
 </ParamField>
 
-```bash
+<CodeGroup>
+```bash cURL
 curl "https://api.boxpressd.com/v1/products/barcode/012345678901" \
   --header "x-boxpressd-key: $BOXPRESSD_DEVELOPER_API_KEY"
 ```
+
+```javascript Fetch
+const response = await fetch(
+  "https://api.boxpressd.com/v1/products/barcode/012345678901",
+  {
+    headers: {
+      "x-boxpressd-key": process.env.BOXPRESSD_DEVELOPER_API_KEY,
+    },
+  },
+);
+
+const products = await response.json();
+```
+
+```javascript Axios
+import axios from "axios";
+
+const { data: products } = await axios.get(
+  "https://api.boxpressd.com/v1/products/barcode/012345678901",
+  {
+    headers: {
+      "x-boxpressd-key": process.env.BOXPRESSD_DEVELOPER_API_KEY,
+    },
+  },
+);
+```
+</CodeGroup>
 
 The response contains the normalized barcode and a `products` array. Each product includes `contents`; a sampler can contain zero, one, or multiple linked cigars. No published match returns `404 not_found`.

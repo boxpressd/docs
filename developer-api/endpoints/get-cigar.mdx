@@ -11,9 +11,37 @@ api: "GET /v1/cigars/{id}"
   An opaque public ID beginning with `cigar_`.
 </ParamField>
 
-```bash
+<CodeGroup>
+```bash cURL
 curl "https://api.boxpressd.com/v1/cigars/cigar_k9P4m" \
   --header "x-boxpressd-key: $BOXPRESSD_DEVELOPER_API_KEY"
 ```
+
+```javascript Fetch
+const response = await fetch(
+  "https://api.boxpressd.com/v1/cigars/cigar_k9P4m",
+  {
+    headers: {
+      "x-boxpressd-key": process.env.BOXPRESSD_DEVELOPER_API_KEY,
+    },
+  },
+);
+
+const cigar = await response.json();
+```
+
+```javascript Axios
+import axios from "axios";
+
+const { data: cigar } = await axios.get(
+  "https://api.boxpressd.com/v1/cigars/cigar_k9P4m",
+  {
+    headers: {
+      "x-boxpressd-key": process.env.BOXPRESSD_DEVELOPER_API_KEY,
+    },
+  },
+);
+```
+</CodeGroup>
 
 Returns `{ "data": Cigar }`. A missing, unpublished, or invalid ID returns `404 not_found`.
