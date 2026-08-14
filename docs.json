@@ -29,6 +29,7 @@
             "pages": [
               "developer-api/rest",
               "developer-api/graphql",
+              "developer-api/cigar-composition",
               "developer-api/mcp"
             ]
           },

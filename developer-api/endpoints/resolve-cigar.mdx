@@ -65,4 +65,21 @@ const { data: candidates } = await axios.post(
 ```
 </CodeGroup>
 
-The response contains `match`, ordered `candidates`, and a `resolved` boolean. The API does not currently return a confidence score.
+The response contains `match`, ordered `candidates`, and a `resolved` boolean. Each returned cigar uses the normalized [cigar composition schema](/developer-api/cigar-composition). The API does not currently return a confidence score.
+
+```json
+{
+  "resolved": true,
+  "match": {
+    "id": "cigar_k9P4m",
+    "name": "Liga Privada No. 9",
+    "origin": "Nicaragua",
+    "wrapper": [
+      { "region": "United States", "type": "Broadleaf", "shade": "Maduro", "year": null, "label": "Connecticut Broadleaf" }
+    ],
+    "binder": [],
+    "filler": []
+  },
+  "candidates": []
+}
+```

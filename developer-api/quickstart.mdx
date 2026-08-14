@@ -57,7 +57,34 @@ A successful response contains published cigar records and cursor pagination:
     {
       "id": "cigar_k9P4m",
       "name": "Liga Privada No. 9",
-      "brandName": "Drew Estate"
+      "brandName": "Drew Estate",
+      "origin": "Nicaragua",
+      "wrapper": [
+        {
+          "region": "United States",
+          "type": "Broadleaf",
+          "shade": "Maduro",
+          "year": null,
+          "label": "Connecticut Broadleaf"
+        }
+      ],
+      "binder": [],
+      "filler": [
+        {
+          "region": "Nicaragua",
+          "type": "Habano",
+          "shade": null,
+          "year": null,
+          "label": "Nicaraguan Habano"
+        },
+        {
+          "region": "Honduras",
+          "type": "Corojo",
+          "shade": null,
+          "year": null,
+          "label": "Honduran Corojo"
+        }
+      ]
     }
   ],
   "pagination": {
@@ -66,5 +93,7 @@ A successful response contains published cigar records and cursor pagination:
   }
 }
 ```
+
+`origin` is a canonical country string. Composition fields are arrays and use `[]` when source data is absent. See [Cigar composition](/developer-api/cigar-composition) before displaying or processing these fields.
 
 Next, read [Authentication](/developer-api/authentication), try [GraphQL](/developer-api/graphql), or configure [OAuth](/developer-api/oauth) for user-specific data.

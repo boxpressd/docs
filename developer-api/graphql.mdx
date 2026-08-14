@@ -9,8 +9,52 @@ Send GraphQL operations to `POST https://api.boxpressd.com/graphql`. Every reque
 curl "https://api.boxpressd.com/graphql" \
   --header "content-type: application/json" \
   --header "x-boxpressd-key: $BOXPRESSD_DEVELOPER_API_KEY" \
-  --data '{"operationName":"SearchCigars","query":"query SearchCigars($query: String!, $first: Int!) { searchCigars(query: $query, first: $first) { edges { cursor node { id name brand { id name } origin wrapper } } pageInfo { hasNextPage endCursor } } }","variables":{"query":"liga privada","first":20}}'
+  --data '{"operationName":"SearchCigars","query":"query SearchCigars($query: String!, $first: Int!) { searchCigars(query: $query, first: $first) { edges { cursor node { id name brand { id name } origin wrapper { region type shade year label } binder { region type shade year label } filler { region type shade year label } } } pageInfo { hasNextPage endCursor } } }","variables":{"query":"liga privada","first":20}}'
 ```
+
+## Cigar composition
+
+Select the structured subfields for all three composition arrays:
+
+```graphql
+query CigarComposition($id: ID!) {
+  cigar(id: $id) {
+    id
+    name
+    origin
+    wrapper { region type shade year label }
+    binder { region type shade year label }
+    filler { region type shade year label }
+  }
+}
+```
+
+GraphQL returns controlled wrapper shades as enum values. For example, the REST shade `"Maduro"` is `MADURO`, and `"Colorado Claro"` is `COLORADO_CLARO`.
+
+```json
+{
+  "data": {
+    "cigar": {
+      "id": "cigar_k9P4m",
+      "name": "Canonical composition sampler",
+      "origin": "Nicaragua",
+      "wrapper": [
+        { "region": "United States", "type": "Broadleaf", "shade": "MADURO", "year": null, "label": "Connecticut Broadleaf" },
+        { "region": "Ecuador", "type": "Habano", "shade": null, "year": null, "label": "Ecuadorian Habano" }
+      ],
+      "binder": [
+        { "region": "Mexico", "type": "San Andres", "shade": null, "year": null, "label": "Mexican San Andres" }
+      ],
+      "filler": [
+        { "region": null, "type": "Criollo", "shade": null, "year": 1998, "label": "Criollo '98" },
+        { "region": null, "type": "Habano 2000", "shade": null, "year": null, "label": "Habano 2000" }
+      ]
+    }
+  }
+}
+```
+
+`origin` is a canonical country string. Composition arrays are empty when source data is absent. See [Cigar composition](/developer-api/cigar-composition) for nullability, display, and normalization rules.
 
 ## Available queries
 

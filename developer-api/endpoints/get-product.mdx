@@ -44,4 +44,4 @@ const { data: product } = await axios.get(
 ```
 </CodeGroup>
 
-Returns `{ "data": Product }`. A missing, unpublished, or invalid ID returns `404 not_found`.
+Returns `{ "data": Product }`. Any linked cigar in product `contents` uses the normalized [cigar composition schema](/developer-api/cigar-composition), including arrays for `wrapper`, `binder`, and `filler`. A missing, unpublished, or invalid ID returns `404 not_found`.

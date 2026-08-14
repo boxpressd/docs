@@ -44,4 +44,27 @@ const { data: cigar } = await axios.get(
 ```
 </CodeGroup>
 
-Returns `{ "data": Cigar }`. A missing, unpublished, or invalid ID returns `404 not_found`.
+Returns `{ "data": Cigar }` using the normalized [cigar composition schema](/developer-api/cigar-composition).
+
+```json
+{
+  "data": {
+    "id": "cigar_k9P4m",
+    "name": "Canonical composition sampler",
+    "origin": "Nicaragua",
+    "wrapper": [
+      { "region": "Ecuador", "type": "Habano", "shade": null, "year": null, "label": "Ecuadorian Habano" },
+      { "region": "United States", "type": "Broadleaf", "shade": "Maduro", "year": null, "label": "Connecticut Broadleaf" }
+    ],
+    "binder": [
+      { "region": "Mexico", "type": "San Andres", "shade": null, "year": null, "label": "Mexican San Andres" }
+    ],
+    "filler": [
+      { "region": null, "type": "Criollo", "shade": null, "year": 1998, "label": "Criollo '98" },
+      { "region": null, "type": "Habano 2000", "shade": null, "year": null, "label": "Habano 2000" }
+    ]
+  }
+}
+```
+
+A missing, unpublished, or invalid ID returns `404 not_found`.

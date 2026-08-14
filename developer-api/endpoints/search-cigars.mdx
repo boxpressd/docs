@@ -64,4 +64,25 @@ const { data: cigars } = await axios.get(
 ```
 </CodeGroup>
 
-The response contains a `data` array and `pagination` with `hasNextPage` and `endCursor`.
+The response contains a `data` array and `pagination` with `hasNextPage` and `endCursor`. Every cigar uses the normalized [cigar composition schema](/developer-api/cigar-composition).
+
+```json
+{
+  "data": [
+    {
+      "id": "cigar_k9P4m",
+      "name": "Liga Privada No. 9",
+      "origin": "Nicaragua",
+      "wrapper": [
+        { "region": "United States", "type": "Broadleaf", "shade": "Maduro", "year": null, "label": "Connecticut Broadleaf" }
+      ],
+      "binder": [],
+      "filler": [
+        { "region": "Nicaragua", "type": "Habano", "shade": null, "year": null, "label": "Nicaraguan Habano" },
+        { "region": "Honduras", "type": "Corojo", "shade": null, "year": null, "label": "Honduran Corojo" }
+      ]
+    }
+  ],
+  "pagination": { "hasNextPage": false, "endCursor": null }
+}
+```

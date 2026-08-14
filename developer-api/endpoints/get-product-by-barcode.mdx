@@ -44,4 +44,4 @@ const { data: products } = await axios.get(
 ```
 </CodeGroup>
 
-The response contains the normalized barcode and a `products` array. Each product includes `contents`; a sampler can contain zero, one, or multiple linked cigars. No published match returns `404 not_found`.
+The response contains the normalized barcode and a `products` array. Each product includes `contents`; a sampler can contain zero, one, or multiple linked cigars. Linked cigars use the normalized [cigar composition schema](/developer-api/cigar-composition). No published match returns `404 not_found`.

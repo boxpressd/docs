@@ -23,6 +23,8 @@ Single-resource responses use a `data` object. Search responses include `data` a
 
 REST search uses cursor pagination. Pass the returned `endCursor` as `cursor` on the next request. `limit` defaults to `20` and cannot exceed `100`.
 
+Published cigar objects use the normalized [cigar composition contract](/developer-api/cigar-composition). `origin` remains a canonical country string. `wrapper`, `binder`, and `filler` are arrays of tobacco components, including when they are empty.
+
 ```bash
 curl --get "https://api.boxpressd.com/v1/cigars/search" \
   --header "x-boxpressd-key: $BOXPRESSD_DEVELOPER_API_KEY" \
