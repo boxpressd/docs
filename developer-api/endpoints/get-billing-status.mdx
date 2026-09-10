@@ -1,0 +1,30 @@
+---
+title: "Get billing status"
+description: "Get current application usage, AI credits, and billing actions."
+api: "GET /v1/billing/status"
+---
+
+This non-billable route returns the current application billing state.
+
+<ParamField header="x-boxpressd-key" type="string" required>
+  Your developer application key.
+</ParamField>
+
+<CodeGroup>
+```bash cURL
+curl "https://api.boxpressd.com/v1/billing/status" \
+  --header "x-boxpressd-key: $BOXPRESSD_DEVELOPER_API_KEY"
+```
+
+```javascript Fetch
+const response = await fetch("https://api.boxpressd.com/v1/billing/status", {
+  headers: {
+    "x-boxpressd-key": process.env.BOXPRESSD_DEVELOPER_API_KEY,
+  },
+});
+
+const billing = await response.json();
+```
+</CodeGroup>
+
+The response includes the billing subject, application, plan, current period, normalized usage, `aiCredits.remaining`, and hosted management actions. See [Credits and billing](/developer-api/billing) for error handling and credit purchases.

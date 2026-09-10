@@ -1,0 +1,40 @@
+---
+title: "Presston AI MCP"
+description: "Connect AI clients to Boxpressd catalog, cigar recognition, billing, and personal cigar tools."
+---
+
+Presston AI MCP is Boxpressd’s Model Context Protocol server. It gives compatible AI clients a typed tool surface for catalog lookup, cigar-band recognition, billing visibility, and first-party personal cigar experiences.
+
+| Environment | Streamable HTTP endpoint |
+| --- | --- |
+| Production | `https://mcp.boxpressd.io` |
+| Development | `https://mcp-dev.boxpressd.io` |
+
+The server uses stateless Streamable HTTP at the hostname root. Each request carries its authentication in HTTP headers. Credentials never appear in tool arguments or model-visible schemas.
+
+<CardGroup cols={2}>
+  <Card title="Connect a client" icon="plug" href="/presston-mcp/quickstart">
+    Add the remote server and authenticate with a developer key.
+  </Card>
+  <Card title="Browse tools" icon="screwdriver-wrench" href="/presston-mcp/tools">
+    Review catalog, recognition, billing, and personal tools.
+  </Card>
+  <Card title="Match a cigar band" icon="camera" href="/presston-mcp/cigar-band-matching">
+    Use the complete workflow or compose matching stages.
+  </Card>
+  <Card title="Understand billing" icon="coins" href="/presston-mcp/billing">
+    See which calls use paid AI credits and how failures work.
+  </Card>
+</CardGroup>
+
+## Service boundaries
+
+The MCP server owns tool names, input schemas, transport authentication, and routing. The Boxpressd Developer API authenticates developer keys and authorizes paid operations. Boxpressd Payments owns balances, reservations, and credit settlement. The protected AI service performs cigar recognition.
+
+This boundary means an AI client never receives the private AI service credential or a billing reservation token.
+
+## Access levels
+
+Developer-key clients can use catalog, billing, public details, venue search, and cigar matching tools.
+
+Personal humidor, history, recommendation, and smoke-session tools require a validated delegated Boxpressd user session. That delegated flow is currently available to first-party Presston clients. Public Boxpressd OAuth consent for third-party agents is planned separately.

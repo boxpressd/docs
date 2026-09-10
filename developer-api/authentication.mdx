@@ -45,6 +45,17 @@ curl "https://api.boxpressd.com/v1/me" \
 
 See [OAuth](/developer-api/oauth) for Authorization Code + PKCE setup and the current scope list.
 
+## AI access
+
+AI routes require the `api.ai` entitlement on the application billing account. Paid AI routes also require available credits and an `Idempotency-Key` header. The key identifies one logical operation; it is not an authentication credential.
+
+```http
+x-boxpressd-key: bxp_test_replace_me
+Idempotency-Key: band-scan-7f52b86d
+```
+
+See [Credits and billing](/developer-api/billing) to enable access and handle `402` or `403` responses.
+
 ## Rate limits
 
 The default application policy sustains 60 requests per minute with a burst capacity of 20. Your plan or application can override this policy.
@@ -60,4 +71,6 @@ REST responses include `ratelimit-limit` and `ratelimit-remaining`. A `429` resp
 | `401` | `oauth_access_token_required` | The route requires a user access token. |
 | `401` | `invalid_oauth_access_token` | The OAuth token is invalid or expired. |
 | `403` | `insufficient_scope` | The token does not grant the required scope. |
+| `403` | `ai_entitlement_required` | AI access is not enabled for the application. |
+| `402` | `ai_credits_exhausted` | The applicable AI credit balance cannot fund the operation. |
 | `429` | `rate_limit_exceeded` | The application or authentication-attempt limit was exceeded. |

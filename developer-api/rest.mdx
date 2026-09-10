@@ -1,6 +1,6 @@
 ---
 title: "REST API"
-description: "Use the stable Boxpressd REST endpoints for catalog and connected-user requests."
+description: "Use the stable Boxpressd REST endpoints for catalog, AI, billing, and connected-user requests."
 ---
 
 The REST base URL is `https://api.boxpressd.com`. Functional routes are versioned under `/v1` and require `x-boxpressd-key`.
@@ -13,15 +13,24 @@ The REST base URL is `https://api.boxpressd.com`. Functional routes are versione
 | `GET` | `/v1/products/barcode/:barcode` | Look up published products and their cigar contents. |
 | `GET` | `/v1/products/:id` | Get a published product by public ID. |
 | `GET` | `/v1/me` | Get the connected user. Requires OAuth and `profile:read`. |
-| `POST` | `/v1/matches` | Reserved for hosted cigar matching. Currently returns `501`. |
+| `POST` | `/v1/matches` | Identify a cigar with the complete band-matching workflow. |
+| `POST` | `/v1/ai/cigars/*` | Run individual cigar image analysis stages. |
+| `GET` | `/v1/billing/status` | Get current usage and the AI credit balance. |
+| `GET` | `/v1/billing/usage` | Get normalized usage for the current period. |
+| `GET` | `/v1/billing/plans` | List active developer plans. |
+| `GET` | `/v1/billing/credit-packs` | List AI credit offers for developer applications. |
 
 Only `GET /health` and the interactive `GET /docs` route are anonymous.
+
+See [AI and cigar matching](/developer-api/ai) for every image endpoint and [Credits and billing](/developer-api/billing) for the credit lifecycle.
 
 ## Response conventions
 
 Single-resource responses use a `data` object. Search responses include `data` and `pagination`. Public IDs are opaque and type-prefixed.
 
 REST search uses cursor pagination. Pass the returned `endCursor` as `cursor` on the next request. `limit` defaults to `20` and cannot exceed `100`.
+
+Paid AI requests require an `Idempotency-Key` header in addition to the developer key. See [AI and cigar matching](/developer-api/ai) for retry behavior.
 
 Published cigar objects use the normalized [cigar composition contract](/developer-api/cigar-composition). `origin` remains a canonical country string. `wrapper`, `binder`, and `filler` are arrays of tobacco components, including when they are empty.
 

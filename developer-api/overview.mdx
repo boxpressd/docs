@@ -1,16 +1,18 @@
 ---
 title: "Boxpressd API"
-description: "Build catalog and connected-user experiences with the Boxpressd REST and GraphQL APIs."
+description: "Build catalog, cigar recognition, billing, and connected-user experiences with Boxpressd APIs."
 ---
 
 The Boxpressd API gives your application access to an approved, stable view of Boxpressd data.
 
-Use REST for cigar search, record lookup, text resolution, and barcode lookup. Use GraphQL when you need related catalog data or OAuth-scoped data for a connected Boxpressd user.
+Use REST for cigar search, record lookup, text resolution, barcode lookup, and AI-assisted cigar recognition. Use GraphQL when you need related catalog data or OAuth-scoped data for a connected Boxpressd user.
 
 | Service | Production URL |
 | --- | --- |
 | REST | `https://api.boxpressd.com/v1` |
+| AI endpoints | `https://api.boxpressd.com/v1/ai` |
 | GraphQL | `https://api.boxpressd.com/graphql` |
+| Presston AI MCP | `https://mcp.boxpressd.io` |
 | OAuth issuer | `https://oauth.boxpressd.io` |
 | Developer dashboard | `https://developers.boxpressd.com` |
 
@@ -23,11 +25,20 @@ Every functional API request requires a developer application key in the `x-boxp
   <Card title="Authentication" icon="key" href="/developer-api/authentication">
     Understand developer keys and user access tokens.
   </Card>
+  <Card title="JavaScript client" icon="code" href="/developer-api/javascript-client">
+    Use the typed API client from ESM or CommonJS applications.
+  </Card>
   <Card title="REST API" icon="arrows-left-right" href="/developer-api/rest">
     Review stable versioned endpoints and response conventions.
   </Card>
   <Card title="GraphQL" icon="diagram-project" href="/developer-api/graphql">
     Query curated catalog and connected-user data.
+  </Card>
+  <Card title="AI and cigar matching" icon="wand-magic-sparkles" href="/developer-api/ai">
+    Detect, analyze, and identify cigars from band images.
+  </Card>
+  <Card title="Credits and billing" icon="coins" href="/developer-api/billing">
+    Check usage, balances, plans, and AI credit availability.
   </Card>
 </CardGroup>
 
@@ -35,8 +46,8 @@ Every functional API request requires a developer application key in the `x-boxp
 
 Public IDs are opaque, type-prefixed values such as `cigar_k9P4m`. The same ID identifies a resource in REST and GraphQL. Do not decode IDs or depend on their internal representation.
 
-The API is deny-by-default. Database fields do not become public automatically. The initial GraphQL release is read-only and has no mutation root.
+The API is deny-by-default. Database fields do not become public automatically. The initial GraphQL release is read-only and has no mutation root. AI routes require the `api.ai` entitlement. Paid AI routes also require available AI credits and an idempotency key.
 
 <Info>
-  Write operations for connected users are coming soon. The currently documented API is read-only, except for reserved endpoints that explicitly return `501 Not Implemented`.
+  Write operations for connected users are coming soon. Cigar matching and billing operations are available through the documented REST routes.
 </Info>

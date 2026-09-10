@@ -12,7 +12,7 @@
     "products": [
       {
         "product": "Boxpressd API",
-        "description": "Build with the Boxpressd REST and GraphQL APIs.",
+        "description": "Build with Boxpressd catalog, AI, billing, REST, and GraphQL APIs.",
         "icon": "brackets-curly",
         "groups": [
           {
@@ -20,6 +20,7 @@
             "pages": [
               "developer-api/overview",
               "developer-api/quickstart",
+              "developer-api/javascript-client",
               "developer-api/authentication",
               "developer-api/oauth"
             ]
@@ -30,7 +31,8 @@
               "developer-api/rest",
               "developer-api/graphql",
               "developer-api/cigar-composition",
-              "developer-api/mcp"
+              "developer-api/ai",
+              "developer-api/billing"
             ]
           },
           {
@@ -42,7 +44,11 @@
               "developer-api/endpoints/get-product-by-barcode",
               "developer-api/endpoints/get-product",
               "developer-api/endpoints/get-current-user",
-              "developer-api/endpoints/create-match"
+              "developer-api/endpoints/create-match",
+              "developer-api/endpoints/recognize-cigar-text",
+              "developer-api/endpoints/fingerprint-cigar",
+              "developer-api/endpoints/analyze-cigar-band",
+              "developer-api/endpoints/get-billing-status"
             ]
           }
         ]
@@ -92,6 +98,62 @@
               "sites-sdk/examples/lounge-site", "sites-sdk/examples/brand-site",
               "sites-sdk/examples/retailer-site", "sites-sdk/examples/stogies-site",
               "sites-sdk/examples/nextjs-ssr"
+            ]
+          }
+        ]
+      },
+      {
+        "product": "Presston AI MCP (Model Context Protocol)",
+        "description": "Connect AI agents to Boxpressd catalog, matching, and personal cigar tools.",
+        "icon": "sparkles",
+        "groups": [
+          {
+            "group": "Getting started",
+            "pages": [
+              "presston-mcp/overview",
+              "presston-mcp/quickstart"
+            ]
+          },
+          {
+            "group": "Tools and examples",
+            "pages": [
+              "presston-mcp/tools",
+              "presston-mcp/cigar-band-matching",
+              "presston-mcp/examples"
+            ]
+          },
+          {
+            "group": "Billing",
+            "pages": [
+              "presston-mcp/billing"
+            ]
+          }
+        ]
+      },
+      {
+        "product": "Boxpressd Payments",
+        "description": "Add hosted checkout, card management, and AI credit purchases.",
+        "icon": "credit-card",
+        "groups": [
+          {
+            "group": "Getting started",
+            "pages": [
+              "payments/overview",
+              "payments/quickstart"
+            ]
+          },
+          {
+            "group": "Integrate",
+            "pages": [
+              "payments/hosted-checkout",
+              "payments/embed-sdk",
+              "payments/api-reference"
+            ]
+          },
+          {
+            "group": "Credits and billing",
+            "pages": [
+              "payments/ai-credits"
             ]
           }
         ]
