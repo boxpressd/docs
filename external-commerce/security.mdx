@@ -1,0 +1,11 @@
+---
+title: "Credentials and security"
+---
+
+Use separate development and production credentials. A development quote key can request configured shipping and tax for linked venues. A sandbox order key can perform lifecycle operations only in the enabled sandbox. Standard Developer API keys and quote keys do not grant these operations.
+
+Keep keys and signing secrets in server environment variables. In Next.js, import the SDK from a module marked `server-only`. Avoid `NEXT_PUBLIC_*` environment variables, client components, and credentials in query strings. Use HTTPS for hosted services.
+
+Rotate production or sandbox credentials in **API credentials**. Save the newly presented secret in your server secret store, update each worker, and verify traffic. Revocation disables subsequent calls. Signing secrets rotate separately from API keys.
+
+A merchant venue link changes authorization for that venue. App ownership alone does not let an app access another venue. Keep customer identity fields, provider credentials, and raw responses out of logs.

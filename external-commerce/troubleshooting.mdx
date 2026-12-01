@@ -1,0 +1,16 @@
+---
+title: "Troubleshoot and retry"
+---
+
+Inspect `CommerceApiError.status` and `.code` on the server. Store a safe reference to the attempted operation.
+
+| What you see | What to check |
+| --- | --- |
+| 401 or `invalid_developer_key` | Verify the issued key, environment, expiry, and rotation. |
+| 403 or `seller_entitlement_required` | Verify the venue link, scope, and qualifying entitlement in Business. |
+| `order_quote_expired` | Reprice the cart and confirm the revised total before syncing a new order. |
+| `order_total_mismatch` | Recalculate the total with the saved merchandise, shipping, and tax amounts. |
+| `order_sync_conflict` | Load the accepted snapshot. Retry it unchanged with the same order ID. |
+| `capture_not_verified` | Check the provider account, order reference, currency, and captured amount. |
+| Timeout or 503 | Reconcile the original operation by its stable reference before retrying. |
+| Failed webhook | Check endpoint availability, the expected venue, signature, and raw body. Replay after the receiver recovers. |

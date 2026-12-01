@@ -1,0 +1,39 @@
+---
+title: "Start an external commerce integration"
+description: "Use the Boxpressd sandbox from your existing storefront."
+---
+
+External Commerce is in private pilot preview. Keep your existing storefront, catalog, payment gateway, and order database. Boxpressd Sites hosting is optional.
+
+1. Sign in to the Developer Dashboard and create an application. Copy its application ID.
+2. Establish or claim your business and venue in Business. Sign in as the approved venue owner and open **Commerce Options → Developer Apps**.
+3. Use a qualifying Seller plan or request an administrator-issued complimentary trial for your sandbox. A trial has a fixed end date and does not authorize live providers.
+4. Connect the application ID to the venue. Use **Check connection** to review access and settings. Set shipping destinations, shipping rates, and any configured state tax rates.
+5. In **API credentials**, select **Development**. Create one **Shipping and tax quotes** key and one **Sandbox order operations** key.
+6. Install the private archive and follow the reference app README. The example includes a local fixture mode and an option for the protected Boxpressd sandbox.
+
+```sh
+sha256sum -c SHA256SUMS
+npm install ./boxpressd-commerce-sdk-0.1.0-rc.2.tgz
+```
+
+Make your first request in a Next.js server module.
+
+```ts
+import 'server-only'
+import { createCommerceClient } from '@boxpressd/commerce-sdk'
+
+const quotes = createCommerceClient({
+  environment: 'sandbox',
+  baseUrl: process.env.BOXPRESSD_QUOTE_API_URL!,
+  apiKey: process.env.BOXPRESSD_QUOTE_KEY!,
+})
+
+export function shipping(venueId: number, state: string) {
+  return quotes.shipping.quoteConfigured({
+    venueId, currency: 'USD', destination: { country: 'US', state },
+  })
+}
+```
+
+Continue with [checkout](/external-commerce/checkout) and [webhooks](/external-commerce/webhooks). Use [production activation](/external-commerce/activation) when sandbox checks pass.

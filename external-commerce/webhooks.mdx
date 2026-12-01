@@ -1,0 +1,11 @@
+---
+title: "Receive and operate webhooks"
+---
+
+Configure a protected receiver URL and signing secret in the Developer Dashboard. Send a signed test event and inspect **Delivery history**.
+
+Verify the exact request bytes with `verifyCommerceWebhook` from `@boxpressd/commerce-sdk/webhooks`. Pass the expected venue ID and preserve the raw body through verification. Use `verifyCommerceWebhookTest` for a test event and avoid mutating order state for it.
+
+The sandbox includes order fulfillment and shipment or per-parcel distribution events. Use the event ID as a unique receipt key. Apply increasing sequences per order or parcel in the same database transaction as the receipt. Acknowledge duplicates and stale events after validating the signature and checking ownership. Customer notification intents should share stable order and parcel deduplication keys.
+
+A temporary receiver outage triggers retries. Review delivery attempts and replay eligible dead letters after recovery. Keep both verification secrets available during rotation, confirm a new-key test event, then remove the old secret. Replayed events retain their original identity and payload.

@@ -1,0 +1,17 @@
+---
+title: "Integrate checkout and fulfillment"
+---
+
+The pilot exposes separate sandbox lifecycle operations and configured shipping and tax quotes. Use the downloadable App Router and Supabase sample to see a complete fixture.
+
+1. Build the cart and prices from your server-side catalog. Keep your order ID, price snapshot, and state in your own database.
+2. Request `shipping.quoteConfigured` and `tax.quoteConfigured`. For quote-bound order sync, request tax against the merchandise subtotal. This pilot treats shipping as outside that tax base.
+3. Save the quote IDs and selected shipping rate with the order. Use `orders.sync` with that snapshot and the same ID on retries.
+4. Use `age.start` and `age.get` for the same order. If AgeChecker asks for ID, direct the shopper through the approved provider flow and wait for the server decision.
+5. Keep payment entry in your gateway. Use a server-confirmed Authorize.net transaction reference with `payments.reconcileCapture`. Release fulfillment only on the verified SDK response.
+6. Use a stable parcel ID and per-line quantities with `shipments.createPartialLabel`. Read tracking with `shipments.listPartial` and process signed events per stream.
+7. Use `payments.reconcileRefund` or `payments.reconcileCancellation` with the corresponding provider reference. Stop new dispatch if the order is on hold. Keep tracking shipments that have already departed.
+
+Configured state amounts are pilot pricing inputs. Automated tax, historical jurisdiction calculations, and filing are outside this integration. Existing Sites stores can keep their signed checkout or approved legacy integration. Merchant-owned product data and inventory remain optional to synchronize. Public SDK stock writes are planned.
+
+Order and provider operations in the pilot use configured mocks or individually approved provider sandbox accounts. Review the [activation gates](/external-commerce/activation) before any live order.

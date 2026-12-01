@@ -54,6 +54,30 @@
         ]
       },
       {
+        "product": "Boxpressd External Commerce",
+        "description": "Integrate Boxpressd commerce services into an existing storefront.",
+        "icon": "cart-shopping",
+        "groups": [
+          {
+            "group": "Integrate",
+            "pages": [
+              "external-commerce/getting-started",
+              "external-commerce/security",
+              "external-commerce/checkout",
+              "external-commerce/webhooks"
+            ]
+          },
+          {
+            "group": "Operate",
+            "pages": [
+              "external-commerce/billing",
+              "external-commerce/activation",
+              "external-commerce/troubleshooting"
+            ]
+          }
+        ]
+      },
+      {
         "product": "Boxpressd Sites SDK",
         "description": "Add Boxpressd widgets, tools, and data to a business website.",
         "icon": "window",
