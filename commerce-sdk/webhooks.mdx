@@ -3,7 +3,7 @@ title: "Signed webhooks"
 description: "Verify raw payloads and apply merchant order events safely."
 ---
 
-Deploy the sample's `app/api/boxpressd-webhook/route.ts` or an equivalent HTTPS Route Handler on your server. Register the exact URL in the authorized Development application. Save the signing secret on the server and apply the sample receiver SQL to your database before sending a signed test event.
+Use the example HTTPS Route Handler on your server to verify signed events. Apply the example receiver SQL and test local delivery first. Register the exact receiver URL in your authorized application once Boxpressd confirms hosted webhook delivery. Store the signing secret on the server.
 
 ```ts
 import { verifyCommerceWebhook } from '@boxpressd/commerce-sdk/webhooks'
@@ -21,10 +21,10 @@ export async function verifyOrderEvent(request: Request) {
 
 Check the signed event against your venue and existing order. Persist the event ID and update order or shipment projection in one transaction. For example, if shipment sequence 3 has already been applied, acknowledge a valid repeat or older sequence without moving the shipment back to sequence 2. Reject invalid signatures and unexpected venue or order bindings. Use the supplied receiver for response status mapping and signed test-event verification.
 
-The reference receiver passed local signature, replay and ordering checks. Hosted worker delivery, recovery and Dashboard history still require an isolated registered receiver and an active delivery worker.
+The SDK verifier supports sandbox event envelopes. The local receiver exercises signature validation, replay and ordering. Hosted Commerce delivery and Live events are currently unavailable at the public API origin.
 
 ## Check acknowledgments and recovery
 
 Register each environment's HTTPS URL with its matching signing secret. Keep the route accessible to the delivery worker. The supplied receiver returns 204 for applied, duplicate and older events. It returns 409 for conflicting IDs or an order that has yet to be registered, and 503 when persistence is unavailable. For a missing order, restore the local binding before replaying the event. For transient receiver errors, recover the database and confirm redelivery of the same event ID in Dashboard history. Inspect rejected signatures and event conflicts before attempting replay.
 
-The reusable ZIP includes the receiver, a server-only Supabase connection helper and the event persistence SQL. Keep its tracking projection tied to the merchant's own order. See the [pilot downloads](/commerce-sdk/getting-started#pilot-downloads).
+The reusable ZIP includes the receiver, a server-only Supabase connection helper and the event persistence SQL. Keep its tracking projection tied to the merchant's own order. See the [reference examples](/commerce-sdk/getting-started#pilot-downloads).

@@ -3,7 +3,7 @@ title: "Orders and fulfillment"
 description: "Synchronize merchant orders from Supabase and follow shipment state."
 ---
 
-Use your Supabase order table as the merchant record. Save a stable external order ID, quote receipts, selected rate, subtotal, tax, shipping, parcel and order line quantities. Authorize order access on the server. The supplied `supabase/commerce-webhook-receiver.sql` shows how to register the order in a receiver table and process events with an atomic database update.
+Use your own order table as the merchant record. Save a stable external order ID, quote receipts, selected rate, subtotal, tax, shipping, parcel and order line quantities. Authorize order access on the server. The example can run in local simulation. Hosted synchronization and shipment operations are currently unavailable at the public API origin.
 
 ```ts
 import { checkout } from './boxpressd'
@@ -15,14 +15,14 @@ export function syncSavedOrder(input: Parameters<typeof checkout.orders.sync>[0]
 
 Call synchronization with the saved snapshot after local persistence. Retry the identical snapshot after an ambiguous result. An ID conflict calls for inspecting the previously accepted order. Amounts must match the authoritative sum of merchandise, shipping and configured tax.
 
-After the age and payment checks release fulfillment, use `shipments.createPartialLabel` with an order ID, a stable shipment ID, and the item quantities for that parcel. Use `shipments.listPartial` to recover an existing shipment. The configured flat-rate workflow supports itemized parcels where enabled. RC5 simulated on-demand fulfillment binds all remaining items to one quoted parcel. Review synchronized external orders in Business *Orders*.
+After the age and payment checks release fulfillment, use `shipments.createPartialLabel` with an order ID, stable shipment ID and item quantities. Use `shipments.listPartial` to recover an existing shipment. The configured flat-rate example supports itemized parcels. The simulated on-demand example binds remaining items to one quoted parcel. When authorized, review synchronized external orders in Business **Orders**.
 
 Keep shipment notifications with the system that owns customer communications. The sample emits order and shipment notification intents with deduplication. The merchant's transactional worker delivers only its assigned notification categories.
 
 ## Bind the merchant order through checkout
 
-Persist the stable order ID, customer record and contact information, catalog lines, price snapshot, and local order state in Supabase. Pass stable line IDs and quantities to RC5 through `orders.sync`. Store the results of subsequent calls with the order. Submit customer identity through `age.start` and use the same order ID to read its decision. Submit the gateway transaction reference through payment reconciliation. These fields each have a dedicated RC5 operation.
+Persist the stable order ID, customer record, catalog lines, pricing snapshot and local state. Pass stable line IDs and quantities to `orders.sync`. Use the same order ID for `age.start` and status checks. Keep the gateway reference and results associated with that order.
 
 The standalone reference persists the quote, reserves the selected rate, and registers the order for webhook processing before synchronization. Adapt that transaction to your own order schema. After a lost response, replay the same external ID and snapshot. If the server rejects an expired quote before accepting the order, present the new price to the customer before proceeding. For accepted orders, preserve the original quote and transaction binding.
 
-Use `lib/checkout.ts` in the reusable ZIP for synchronization and parcel tracking. Use the reference app's `app/actions.ts` and `supabase/demo-store.sql` to see how its merchant store handles the phase transitions. See the [pilot downloads](/commerce-sdk/getting-started#pilot-downloads).
+Use `lib/checkout.ts` in the reusable ZIP for synchronization and parcel tracking. Use the reference app's `app/actions.ts` and `supabase/demo-store.sql` to see how its merchant store handles the phase transitions. See the [reference examples](/commerce-sdk/getting-started#pilot-downloads).

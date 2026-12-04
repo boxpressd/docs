@@ -22,7 +22,7 @@ export function refreshOrderAgeCheck(venueId: number, orderId: string) {
 
 Authorize the caller and derive the venue and order on your server before invoking either function. A browser callback can trigger a status refresh. Await the server's verified decision for that order before continuing. Keep a pending challenge attached to the same order across refreshes. On expiry, read the existing decision and restart for that order when allowed. Denials leave the order ineligible. Returning-customer reuse depends on the provider and Boxpressd's server-side policy for the new order.
 
-**Evidence.** Hosted checkout covers simulated, order-bound age verification. Saving staging credentials and obtaining an actual provider decision are separate checks. Actual pending, approval, denial, photo ID and repeat-customer provider results remain pending.
+Use local simulation to exercise order-bound decisions. Provider-backed SDK checks are currently unavailable at the public API origin. AgeChecker connectivity requires an approved broker account or merchant-owned credentials authorized for the selected provider environment. [AgeChecker](https://agechecker.net/)
 
 ## Handle the decision in checkout
 
@@ -33,4 +33,4 @@ The reusable ZIP provides `lib/checkout.ts`, the App Router handler adapter in `
 - **Failed** Keep payment and fulfillment on hold. Handle the denial through the approved merchant support flow.
 - **Expired** Read status after a timeout or expiry. Restart for the same order only when the server and provider allow it.
 
-The managed simulation uses synthetic decisions. Managed provider-backed verification requires an approved broker account and acceptance evidence. If your venue uses merchant-owned credentials, enter those in Business Manager and continue calling the same Commerce SDK methods. See the [pilot downloads](/commerce-sdk/getting-started#pilot-downloads).
+Simulation uses synthetic decisions. Before enabling provider-backed checkout, confirm that the configured account supports the required pending, identity challenge and returning-customer flows. [Reference examples](/commerce-sdk/getting-started#pilot-downloads)
