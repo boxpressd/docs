@@ -1,0 +1,36 @@
+---
+title: "Age verification"
+description: "Start and recover an order-bound AgeChecker verification."
+---
+
+In Business Manager, select your venue and open **Integrations → AgeChecker**. Use the credential environment approved for your checkout. Boxpressd-managed verification uses a broker connection. Merchant-owned keys, when supported, belong in that integration form. Your storefront uses the scoped Commerce SDK key.
+
+Create and sync the merchant order first. Use its existing ID to start and read age verification. Collect only the checkout information your approved flow needs, including name, date of birth and address. Use the approved AgeChecker challenge to collect a photo ID if the provider requests one. Keep raw identity details out of application logs and webhook storage.
+
+```ts
+import type { CommerceAgeStart } from '@boxpressd/commerce-sdk'
+import { checkout } from './boxpressd'
+
+export function startOrderAgeCheck(input: CommerceAgeStart) {
+  return checkout.age.start(input)
+}
+
+export function refreshOrderAgeCheck(venueId: number, orderId: string) {
+  return checkout.age.get({ venueId, orderId })
+}
+```
+
+Authorize the caller and derive the venue and order on your server before invoking either function. A browser callback can trigger a status refresh. Await the server's verified decision for that order before continuing. Keep a pending challenge attached to the same order across refreshes. On expiry, read the existing decision and restart for that order when allowed. Denials leave the order ineligible. Returning-customer reuse depends on the provider and Boxpressd's server-side policy for the new order.
+
+**Evidence.** Hosted checkout covers simulated, order-bound age verification. Saving staging credentials and obtaining an actual provider decision are separate checks. Actual pending, approval, denial, photo ID and repeat-customer provider results remain pending.
+
+## Handle the decision in checkout
+
+The reusable ZIP provides `lib/checkout.ts`, the App Router handler adapter in `lib/checkout-route.ts`, and the optional `components/AgeStatus.tsx`. Authorize the session, validate the input and resolve the saved order before invoking the adapter. For initiation provide first and last name, date of birth, street address, city, state, ZIP and contact email.
+
+- **Pending** Keep the order on hold. When Boxpressd supplies a challenge, use the approved photo ID prompt and refresh the decision server-side.
+- **Verified** Continue for the order in the response. For a returning shopper, use the new order's server decision before allowing reuse.
+- **Failed** Keep payment and fulfillment on hold. Handle the denial through the approved merchant support flow.
+- **Expired** Read status after a timeout or expiry. Restart for the same order only when the server and provider allow it.
+
+The managed simulation uses synthetic decisions. Managed provider-backed verification requires an approved broker account and acceptance evidence. If your venue uses merchant-owned credentials, enter those in Business Manager and continue calling the same Commerce SDK methods. See the [pilot downloads](/commerce-sdk/getting-started#pilot-downloads).

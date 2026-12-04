@@ -1,0 +1,54 @@
+---
+title: "Get started with the Commerce SDK"
+description: "Connect an independent Next.js storefront to an authorized Boxpressd venue."
+---
+
+Use the Commerce SDK from your Next.js server. Keep your storefront, Supabase database, and existing payment checkout. You can start local mock development immediately without Boxpressd credentials or a Boxpressd Sites subscription. Hosted development requires an authorized staging venue, a linked Development application, and active Seller access.
+
+1. Sign in to [Business Manager](https://business.boxpressd.com/) using Boxpressd Accounts. Confirm that you can manage the venue and that Seller access is active.
+2. In the [Developer Dashboard](https://developers.boxpressd.com), create a **Development** application. In Business Manager, link the application to the venue under **Commerce Options → Developer Apps**. Confirm the persistent grant before creating API credentials.
+3. After Boxpressd approves your merchant-specific staging access and verifies tenant isolation, obtain separate Development keys for **Shipping and tax quotes** and **Sandbox order operations**. Keep both keys on the server. Set both API origins to `https://staging-api.boxpressd.com` and initialize both SDK clients with `environment: "sandbox"`.
+4. Download the versioned archive and complete Next.js/Supabase project supplied with your onboarding package. In the extracted reference project, run the following commands with Node.js 20 or newer.
+
+```sh
+sha256sum -c SHA256SUMS
+npm ci
+```
+
+The designated development release is `@boxpressd/commerce-sdk@0.1.0-rc.5`. Its source commit is `7db101d3c1cc1fee63a9951a626c4040a070f564` and its SHA-256 is `c1df00ff551f595aabc84264c2ee5652ddacab9f36dabd04be66e77408ed4791`. Verify the archive and copy it into your existing Next.js project. Run this command, which supersedes the older example in the archive’s README.
+
+```sh
+npm install ./boxpressd-commerce-sdk-0.1.0-rc.5.tgz
+```
+
+```ts
+import 'server-only'
+import { createCommerceClient } from '@boxpressd/commerce-sdk'
+
+export const quotes = createCommerceClient({
+  baseUrl: process.env.BOXPRESSD_QUOTE_API_URL!,
+  apiKey: process.env.BOXPRESSD_QUOTE_KEY!,
+  environment: 'sandbox',
+})
+
+export const checkout = createCommerceClient({
+  baseUrl: process.env.BOXPRESSD_COMMERCE_API_URL!,
+  apiKey: process.env.BOXPRESSD_COMMERCE_KEY!,
+  environment: 'sandbox',
+})
+```
+
+Use the sample's `.env.example` as the configuration reference. The supplied `SAMPLE-MAP.md` links each feature to its reusable source. Use fixture mode for local mock development. Use hosted mode only after you receive authorized Development credentials.
+
+The frozen RC5 app passed clean-install and local browser checks with mocked providers. An independent checkout also passed against hosted staging with mocked providers. Provider-specific and production availability are listed in the [activation guide](/commerce-sdk/going-live).
+
+## Pilot downloads
+
+Use the App Router and TypeScript `moduleResolution: "bundler"`. Copy `.env.example` to `.env.local` and add the values issued for your venue. Keep keys, the Supabase service role key and the webhook signing secret in the server runtime.
+
+1. Use configured shipping and tax to price the server-side cart. Then integrate the on-demand mock quote flow if enabled.
+2. Save the order in Supabase and sync its pricing snapshot. Start the age check for that order.
+3. Process payment in your existing gateway after a verified age decision. Reconcile capture and wait for Boxpressd to release fulfillment.
+4. Register the signed webhook receiver and test shipment updates and retries.
+
+Open `START-HERE.md` in the authorized pilot handoff. Its download links point to the standalone Next.js/Supabase ZIP and the reusable-files ZIP. The first includes the versioned SDK, checksum and lockfile. The second includes `SAMPLE-MAP.md` and the server and React examples you can copy individually. Run `npm run dev` for a local preview or `npx playwright install chromium` followed by `npm run test:browser` for a self-contained mock checkout test.

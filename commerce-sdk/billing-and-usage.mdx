@@ -1,0 +1,14 @@
+---
+title: "Seller access and usage"
+description: "Understand entitlement, allowances and operation accounting."
+---
+
+Confirm a Seller entitlement for the authorized Business venue before you start commerce operations. Use Business Manager to check this entitlement and the applicable allowances and spending limits. The public SDK does not administer subscriptions.
+
+When the API returns `seller_entitlement_required`, check that the key, linked venue and Seller period match. A 401 calls for checking the key and environment. A 403 calls for checking scope, app grant and Seller access. A 409 calls for reading the operation's conflict code before deciding whether to replay or refresh the quote. A timeout or 503 leaves the outcome uncertain. Reconcile the original operation before creating another.
+
+The server classifies provider-backed usage. Configured shipping and state tax calculations do not incur provider usage fees. Provider postage belongs to the merchant's shipping account. Staging usage verifies attribution and deduplication and has separate commercial terms from live usage.
+
+At expiry, new premium orders require renewed Seller access. Previously accepted paid orders still require an authorized key for order access and necessary fulfillment. Confirm trial terms, applicable charges and expiry at onboarding.
+
+Check the Seller period before running the [development checkout](/commerce-sdk/getting-started). Confirm the exact start and expiry times and applicable billing terms for your venue with Boxpressd. Record the authorized environment and venue in your deployment configuration.

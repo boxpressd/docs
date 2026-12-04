@@ -54,6 +54,31 @@
         ]
       },
       {
+        "product": "Boxpressd Commerce SDK",
+        "description": "Integrate configured quotes, age verification, orders, fulfillment and webhooks into independent storefronts.",
+        "icon": "cart-shopping",
+        "groups": [
+          {
+            "group": "Getting started",
+            "pages": [
+              "commerce-sdk/getting-started"
+            ]
+          },
+          {
+            "group": "Integration guides",
+            "pages": [
+              "commerce-sdk/age-verification",
+              "commerce-sdk/shipping",
+              "commerce-sdk/external-payments",
+              "commerce-sdk/orders",
+              "commerce-sdk/webhooks",
+              "commerce-sdk/billing-and-usage",
+              "commerce-sdk/going-live"
+            ]
+          }
+        ]
+      },
+      {
         "product": "Boxpressd Sites SDK",
         "description": "Add Boxpressd widgets, tools, and data to a business website.",
         "icon": "window",

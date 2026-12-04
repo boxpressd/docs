@@ -1,0 +1,27 @@
+---
+title: "Prepare for production"
+description: "Validate configuration and approvals before enabling live checkout."
+---
+
+- Confirm the approved production OAuth issuer and Commerce API base URLs with Boxpressd. Use issued production keys with the venue and scopes verified. Development keys, mock providers and staging data targets belong in the protected staging environment.
+- Confirm active Seller access, the billing period and the production entitlement path.
+- Confirm the merchant's gateway and use server-verified capture and refund evidence. Keep transaction references bound to the original merchant, currency and order.
+- Verify the approved age-provider account and shipping carrier service. Obtain adult-signature, product and destination approval and confirm which account pays postage.
+- Register the production webhook and verify signed delivery, acknowledgments, retries and recovery. Configure customer notifications so each event is sent by one system.
+- Confirm database migration order, provider and queue alerting, and access to existing paid orders during rollback. Enable new orders only after production approval.
+
+| Capability | Verified environment |
+| --- | --- |
+| Independent App Router example and webhook receiver | Local fixture using frozen RC5 |
+| Configured quotes, independent checkout and Business Orders | Hosted staging using approved mock providers |
+| Shippo Test connection and carrier discovery | Hosted Business Integrations |
+| Actual AgeChecker decisions, Shippo checkout rating and Authorize.Net reporting | Provider acceptance pending |
+| Live order lifecycle and activation | Production acceptance pending |
+
+See the separately supplied onboarding package for the complete project, individual files, and protected demonstration access.
+
+Never use mock payment or verification evidence to accept live orders or release them for fulfillment.
+
+## Confirm the release candidate
+
+Use the SDK archive designated for your environment. Check its checksum, pin the exact file, refresh the lockfile, then run the type checker, production build and browser checks. Repeat provider and signed delivery acceptance against that candidate with scoped accounts. Check the [pilot downloads](/commerce-sdk/getting-started#pilot-downloads) for the current development baseline.
