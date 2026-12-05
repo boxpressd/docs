@@ -17,12 +17,24 @@ Call synchronization with the saved snapshot after local persistence. Retry the 
 
 After the age and payment checks release fulfillment, use `shipments.createPartialLabel` with an order ID, stable shipment ID and item quantities. Use `shipments.listPartial` to recover an existing shipment. The configured flat-rate example supports itemized parcels. The simulated on-demand example binds remaining items to one quoted parcel. When authorized, review synchronized external orders in Business **Orders**.
 
-Keep shipment notifications with the system that owns customer communications. The sample emits order and shipment notification intents with deduplication. The merchant's transactional worker delivers only its assigned notification categories.
+Keep shipment notifications with the system that owns customer communications. The sample emits order and shipment notification intents with deduplication. The merchant's transactional worker delivers only its assigned notification categories. Outgoing developer webhooks are deferred from the initial release.
+
+## Read current status on demand
+
+Use the same venue and order IDs for each operation. Use `age.get` for the current age decision, `shipments.track` for a single shipment, and `shipments.listPartial` for parcels. Pass the same provider selection for provider-backed reads. Keep the order state in Supabase and save each authoritative SDK result. `orders.sync` confirms synchronization and can be retried with the identical payload. RC8 has no general order-status method.
+
+```ts
+import { checkout } from './boxpressd'
+
+export function refreshParcelStatus(venueId: number, orderId: string) {
+  return checkout.shipments.listPartial({ venueId, orderId })
+}
+```
 
 ## Bind the merchant order through checkout
 
 Persist the stable order ID, customer record, catalog lines, pricing snapshot and local state. Pass stable line IDs and quantities to `orders.sync`. Use the same order ID for `age.start` and status checks. Keep the gateway reference and results associated with that order.
 
-The standalone reference persists the quote, reserves the selected rate, and registers the order for webhook processing before synchronization. Adapt that transaction to your own order schema. After a lost response, replay the same external ID and snapshot. If the server rejects an expired quote before accepting the order, present the new price to the customer before proceeding. For accepted orders, preserve the original quote and transaction binding.
+The standalone reference persists the quote and reserves the selected rate before synchronization. Adapt that transaction to your own order schema. After a lost response, replay the same external ID and snapshot. If the server rejects an expired quote before accepting the order, present the new price to the customer before proceeding. For accepted orders, preserve the original quote and transaction binding.
 
 Use `lib/checkout.ts` in the reusable ZIP for synchronization and parcel tracking. Use the reference app's `app/actions.ts` and `supabase/demo-store.sql` to see how its merchant store handles the phase transitions. See the [reference examples](/commerce-sdk/getting-started#pilot-downloads).

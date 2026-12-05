@@ -8,15 +8,15 @@ The production Developer API origin is `https://api.boxpressd.com`. Hosted Comme
 - Confirm Seller access and the venue grant in Business Manager. Request scoped Live credentials only after Boxpressd confirms the authorized operations. Use the appropriate provider credentials in each environment.
 - Have the merchant verify capture, refunds and voids server-side. Bind evidence to the original order, amount, currency and approved gateway account.
 - Verify the provider account, carrier, service and destination restrictions. Confirm adult signature where required and which merchant account pays postage.
-- Verify signed delivery, retries, recovery and notification ownership before enabling webhook-driven fulfillment. Confirm that existing paid orders remain accessible during rollback.
+- Verify on-demand quote, age, sync, label and status responses with scoped credentials. Confirm that existing paid orders remain accessible during rollback. Outgoing developer webhooks are deferred from the initial launch.
 
 | Capability | Local simulation | Provider Sandbox/Test and Live |
 | --- | --- | --- |
 | Configured shipping and tax | Configured rates and tax calculations | Public API quote routes are currently unavailable. Set venue policies in Business Manager. |
 | Age verification | Order-bound synthetic decisions | Native checkout requires an authorized [AgeChecker](https://agechecker.net/) connection. Provider-backed SDK access is unavailable. |
-| Rates, labels and tracking | Simulated quotes, labels and shipment state | [Shippo](https://goshippo.com/) Business Test connectivity can discover carriers. Real rates, labels and tracking are outside RC6. |
+| Rates, labels and tracking | Simulated quotes, labels and shipment state | [Shippo](https://goshippo.com/) Business Test connectivity can discover carriers. RC8 supports provider-backed Shippo Test offers once the corresponding routes and merchant settings are approved. Hosted provider acceptance and Live shipping remain separate gates. |
 | External payment reconciliation | Simulated capture, refund and void | Live [Authorize.Net](https://www.authorize.net/) reconciliation requires a venue-scoped, read-only reporting authorization and hosted activation. |
-| Orders and signed webhooks | Order sync and signed sandbox receiver examples | Hosted lifecycle and delivery require activation. The RC6 verifier supports sandbox envelopes. |
+| Orders and status | Order sync, retry and shipment status | Hosted lifecycle requires activation. Read the results from the SDK and persist them in your order store. |
 
 Simulated results cannot authorize real payments, satisfy live age verification, purchase postage or enable production fulfillment.
 

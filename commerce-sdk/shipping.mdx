@@ -28,11 +28,20 @@ export async function quoteOrder(
 
 Supply the full destination name, street, city, state, postal code and country for on-demand rates. Supply parcel dimensions in inches and weight in ounces. Derive the taxable subtotal from the server cart in integer cents. Save both quote IDs, the selected rate ID, the subtotal, and the shipment with the order. Keep the address and parcel identical when synchronizing. On expiry or shipment change, requote and present the revised total for approval.
 
-Local simulation covers configured rates, configured tax, on-demand quotes and parcel binding. Shippo Test connectivity in Business Manager can discover carrier accounts. Provider-backed SDK rates, labels and tracking are unavailable in RC6. Before enabling live shipping, confirm eligible services, destination restrictions, adult signature and merchant postage billing.
+Local simulation covers configured rates, configured tax, on-demand quotes and parcel binding. When Boxpressd enables hosted Shippo Test access for your venue, use the same shipment input with the explicit provider selection below. Connect your approved Shippo Test account in Business Manager and approve the exact carrier service, destination and adult-signature capability first. Test rates may be placeholders. Live carrier pricing and postage require separate approval.
+
+```ts
+import type { CommerceOnDemandShipment } from '@boxpressd/commerce-sdk'
+import { quotes } from './boxpressd'
+
+export function quoteShippoTest(venueId: number, shipment: CommerceOnDemandShipment) {
+  return quotes.shipping.quoteOnDemand({ venueId, shipment, provider: 'shippo' })
+}
+```
 
 ## Select and bind a rate
 
-Render the returned rates with the optional `components/ShippingMethods.tsx`. Treat the server's `rateId` as opaque and use it as the selection key and validate the submitted value against the saved quote. Preserve `quoteId`, `expiresAt`, the authoritative amount and the shipment input together. Use the provider offer returned by fulfillment for reference. The merchant selects a rate ID from the quote, and the server resolves its bound offer.
+Render the returned rates with the optional `components/ShippingMethods.tsx`. Treat the server's `rateId` as opaque. Use it as the selection key and validate the submitted value against the saved quote. Preserve `quoteId`, `expiresAt`, the authoritative amount and the shipment input together. Use the provider offer returned by fulfillment for reference. The merchant selects a rate ID from the quote, and the server resolves its bound offer.
 
 For provider-backed shipping, confirm eligible services after connecting the provider in Business Manager. The local simulation exercises the quote, binding and fulfillment steps. Keep rate and offer identifiers opaque.
 

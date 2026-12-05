@@ -11,13 +11,13 @@ Use the Commerce SDK from your Next.js server. Keep your storefront, order datab
 4. Install the exact prerelease from npm in your Next.js project with Node.js 20 or newer.
 
 ```sh
-npm install --save-exact @boxpressd/commerce-sdk@0.1.0-rc.6
+npm install --save-exact @boxpressd/commerce-sdk@0.1.0-rc.8
 ```
 
 ```json
 {
   "dependencies": {
-    "@boxpressd/commerce-sdk": "0.1.0-rc.6"
+    "@boxpressd/commerce-sdk": "0.1.0-rc.8"
   }
 }
 ```
@@ -50,17 +50,19 @@ export const checkout = createCommerceClient({
 })
 ```
 
-Use `environment: 'sandbox'` with Development credentials. The SDK also accepts `environment: 'production'` for supported contracts with Live authorization. Some operations and the webhook verifier accept sandbox data only. Provider credentials in Business Manager control the provider connection independently. [Availability and activation](/commerce-sdk/going-live)
+Use `environment: 'sandbox'` with Development credentials. The SDK also accepts `environment: 'production'` for supported contracts with Live authorization. Some operations are available only in Sandbox. Provider credentials in Business Manager control the provider connection independently. [Availability and activation](/commerce-sdk/going-live)
 
 <span id="pilot-downloads"></span>
 
 ## Reference examples
 
-Use the App Router and TypeScript `moduleResolution: "bundler"`. Keep SDK credentials, the database service role and webhook signing secrets on the server. Use the local simulation examples to test these steps with synthetic orders.
+Use the App Router and TypeScript `moduleResolution: "bundler"`. Keep SDK credentials and the database service role on the server. Use the local simulation examples to test these steps with synthetic orders.
 
 1. Use configured shipping and tax to price the server-side cart. Then integrate the on-demand mock quote flow if enabled.
 2. Save the order in Supabase and sync its pricing snapshot. Start the age check for that order.
 3. Process payment in your existing gateway after a verified age decision. Reconcile capture and wait for Boxpressd to release fulfillment.
-4. Register the signed webhook receiver and test shipment updates and retries.
+4. Create a label once fulfillment is authorized. Save the returned result and refresh tracking or parcel status from the server.
+
+The initial release uses on-demand SDK calls. Outgoing developer webhooks are deferred. [Order and shipment status](/commerce-sdk/orders)
 
 If you received the optional Next.js/Supabase reference project, verify its `SHA256SUMS` and run `npm ci`. The project includes `SAMPLE-MAP.md` to locate the reusable files and a local simulation for checkout. The guides include copyable examples for use in an existing project.
