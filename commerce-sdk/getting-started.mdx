@@ -6,8 +6,8 @@ description: "Connect an independent Next.js storefront to an authorized Boxpres
 Use the Commerce SDK from your Next.js server. Keep your storefront, order database, and existing payment checkout. Start with local simulation and synthetic orders. A Boxpressd Sites subscription is optional. Connected operations require active Seller access and a grant for the specific venue.
 
 1. Sign in with the Boxpressd account authorized to manage your venue. Select that venue and confirm Seller access. [Business Manager](https://business.boxpressd.com/)
-2. Use an **Owner** or **Admin** account to create or select a **Development** application. Copy its application ID. In Business Manager, use **Commerce Options → Developer Apps → Connect app** when enabled for your venue, enter the ID, and confirm the connection. [Developer Dashboard](https://developers.boxpressd.com/)
-3. After Boxpressd confirms access, open the application's **API credentials** and select **Development**. Create separate credentials for **Shipping and tax quotes** and **Sandbox order operations** when those purposes are offered. Use separate Live credentials for any operations explicitly authorized for production.
+2. Use an **Owner** or **Admin** account to create or select an application. In **Products & APIs → Commerce REST API**, link the venue to that application. [Developer Dashboard](https://developers.boxpressd.com/)
+3. After Boxpressd confirms hosted Sandbox access, open **API credentials** and create a standard **Development** key. Use it for catalog requests and the app’s authorized Sandbox shipping, tax, order, and age operations. For Live operations, use the credentials approved for that environment.
 4. Install the exact prerelease from npm in your Next.js project with Node.js 20 or newer.
 
 ```sh
@@ -27,25 +27,17 @@ The production Developer API origin is `https://api.boxpressd.com`. Commerce quo
 When hosted access is enabled for your operations, put the corresponding values in your server environment or `.env.local`. Keep secrets out of browser bundles and `NEXT_PUBLIC_*` variables.
 
 ```dotenv
-BOXPRESSD_QUOTE_API_URL=https://api.boxpressd.com
-BOXPRESSD_COMMERCE_API_URL=https://api.boxpressd.com
-BOXPRESSD_QUOTE_KEY=
-BOXPRESSD_COMMERCE_KEY=
+BOXPRESSD_API_URL=https://api.boxpressd.com
+BOXPRESSD_API_KEY=
 ```
 
 ```ts
 import 'server-only'
 import { createCommerceClient } from '@boxpressd/commerce-sdk'
 
-export const quotes = createCommerceClient({
-  baseUrl: process.env.BOXPRESSD_QUOTE_API_URL!,
-  apiKey: process.env.BOXPRESSD_QUOTE_KEY!,
-  environment: 'sandbox',
-})
-
 export const checkout = createCommerceClient({
-  baseUrl: process.env.BOXPRESSD_COMMERCE_API_URL!,
-  apiKey: process.env.BOXPRESSD_COMMERCE_KEY!,
+  baseUrl: process.env.BOXPRESSD_API_URL!,
+  apiKey: process.env.BOXPRESSD_API_KEY!,
   environment: 'sandbox',
 })
 ```

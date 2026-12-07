@@ -7,7 +7,7 @@ Set the shipping origin, destinations and configured rates under **Commerce Opti
 
 ```ts
 import type { CommerceOnDemandShipment } from '@boxpressd/commerce-sdk'
-import { quotes } from './boxpressd'
+import { checkout } from './boxpressd'
 
 export async function quoteOrder(
   venueId: number,
@@ -19,9 +19,9 @@ export async function quoteOrder(
   const base = { venueId, currency: 'USD', destination } as const
   return Promise.all([
     shipment
-      ? quotes.shipping.quoteOnDemand({ venueId, shipment })
-      : quotes.shipping.quoteConfigured(base),
-    quotes.tax.quoteConfigured({ ...base, taxableSubtotalMinor }),
+      ? checkout.shipping.quoteOnDemand({ venueId, shipment })
+      : checkout.shipping.quoteConfigured(base),
+    checkout.tax.quoteConfigured({ ...base, taxableSubtotalMinor }),
   ])
 }
 ```
@@ -32,10 +32,10 @@ Local simulation covers configured rates, configured tax, on-demand quotes and p
 
 ```ts
 import type { CommerceOnDemandShipment } from '@boxpressd/commerce-sdk'
-import { quotes } from './boxpressd'
+import { checkout } from './boxpressd'
 
 export function quoteShippoTest(venueId: number, shipment: CommerceOnDemandShipment) {
-  return quotes.shipping.quoteOnDemand({ venueId, shipment, provider: 'shippo' })
+  return checkout.shipping.quoteOnDemand({ venueId, shipment, provider: 'shippo' })
 }
 ```
 
