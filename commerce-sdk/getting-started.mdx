@@ -3,31 +3,27 @@ title: "Get started with the Commerce SDK"
 description: "Connect an independent Next.js storefront to an authorized Boxpressd venue."
 ---
 
-Use the Commerce SDK from your Next.js server. Keep your storefront, order database, and existing payment checkout. Start with local simulation and synthetic orders. A Boxpressd Sites subscription is optional. Connected operations require active Seller access and a grant for the specific venue.
+Use the Commerce SDK from your server. The linked venue supplies the shipping configuration and provider connections.
 
-1. Sign in with the Boxpressd account authorized to manage your venue. Select that venue and confirm Seller access. [Business Manager](https://business.boxpressd.com/)
-2. Use an **Owner** or **Admin** account to create or select an application. In **Products & APIs → Commerce REST API**, link the venue to that application. [Developer Dashboard](https://developers.boxpressd.com/)
-3. After Boxpressd confirms hosted Sandbox access, open **API credentials** and create a standard **Development** key. Use it for catalog requests and the app’s authorized Sandbox shipping, tax, order, and age operations. For Live operations, use the credentials approved for that environment.
-4. Install the exact prerelease from npm in your Next.js project with Node.js 20 or newer.
+1. In the Developer Dashboard, create or select an app and link your venue under **Products & APIs → Commerce REST API**. A linked venue can use Sandbox shipping and standalone age verification.
+2. In the app’s **API credentials**, create a standard Development key. Use the same key for catalog requests and the app’s authorized Sandbox Commerce operations. Use a separate Live key and enable Live access for the venue when preparing for production.
+3. In Business Manager, configure the fulfillment profile and the integrations you want to use. Connect credentials for the same mode as the API request.
+4. Install the public prerelease from npm in your Next.js project with Node.js 20 or newer.
 
 ```sh
 npm install --save-exact @boxpressd/commerce-sdk@0.1.0-rc.8
 ```
 
-```json
-{
-  "dependencies": {
-    "@boxpressd/commerce-sdk": "0.1.0-rc.8"
-  }
-}
-```
+The public production API host serves Sandbox requests for linked venues and Live requests for eligible apps and operations. The Cigar Maker demo bundles the SDK preview `0.1.0-rc.8.3` for `shipping.quoteCheckout`. If you use the public prerelease, follow the REST examples for [Business-selected shipping](/commerce-sdk/shipping#use-the-rest-api-with-the-public-prerelease) and [standalone age verification](/commerce-sdk/age-verification#start-a-standalone-verification).
 
-The production Developer API origin is `https://api.boxpressd.com`. Commerce quote and order routes are currently unavailable on that host. Use local simulation while hosted access is unavailable.
+## Configure your server
 
-When hosted access is enabled for your operations, put the corresponding values in your server environment or `.env.local`. Keep secrets out of browser bundles and `NEXT_PUBLIC_*` variables.
+Keep the key in your server environment. Use a Development API key with `sandbox` and a Live API key with `production`. If you only run Sandbox, you can keep your Development key in `BOXPRESSD_API_KEY`. When you configure both modes, put the Development key in `BOXPRESSD_SANDBOX_API_KEY`.
 
 ```dotenv
 BOXPRESSD_API_URL=https://api.boxpressd.com
+BOXPRESSD_COMMERCE_ENVIRONMENT=sandbox
+BOXPRESSD_SANDBOX_API_KEY=
 BOXPRESSD_API_KEY=
 ```
 
@@ -35,26 +31,27 @@ BOXPRESSD_API_KEY=
 import 'server-only'
 import { createCommerceClient } from '@boxpressd/commerce-sdk'
 
-export const checkout = createCommerceClient({
-  baseUrl: process.env.BOXPRESSD_API_URL!,
-  apiKey: process.env.BOXPRESSD_API_KEY!,
-  environment: 'sandbox',
-})
+const mode = process.env.BOXPRESSD_COMMERCE_ENVIRONMENT ?? 'sandbox'
+if (mode !== 'sandbox' && mode !== 'production') {
+  throw new Error('Set BOXPRESSD_COMMERCE_ENVIRONMENT to sandbox or production.')
+}
+
+const key = mode === 'sandbox'
+  ? process.env.BOXPRESSD_SANDBOX_API_KEY || process.env.BOXPRESSD_API_KEY
+  : process.env.BOXPRESSD_API_KEY
+if (!key) throw new Error('Set the API key for the chosen Commerce environment.')
+
+export const environment = mode
+export const apiKey = key
+export const baseUrl = process.env.BOXPRESSD_API_URL ?? 'https://api.boxpressd.com'
+export const quotes = createCommerceClient({ baseUrl, apiKey, environment })
+export const checkout = quotes
 ```
 
-Use `environment: 'sandbox'` with Development credentials. The SDK also accepts `environment: 'production'` for supported contracts with Live authorization. Some operations are available only in Sandbox. Provider credentials in Business Manager control the provider connection independently. [Availability and activation](/commerce-sdk/going-live)
+Provider keys are configured separately in Business Manager. Check [production availability](/commerce-sdk/going-live) before enabling additional operations.
 
-<span id="pilot-downloads"></span>
+## Pilot downloads
 
-## Reference examples
+If you received a Next.js/Supabase reference project in your onboarding package, use its App Router setup and TypeScript `moduleResolution: "bundler"`. Use the project’s bundled SDK, lockfile and `.env.example`. Run `sha256sum -c SHA256SUMS` if the package provides checksums, then run `npm ci`. Use the project’s fixture mode to exercise the order and payment flow locally. Copy the relevant examples from `SAMPLE-MAP.md` if your package includes that file.
 
-Use the App Router and TypeScript `moduleResolution: "bundler"`. Keep SDK credentials and the database service role on the server. Use the local simulation examples to test these steps with synthetic orders.
-
-1. Use configured shipping and tax to price the server-side cart. Then integrate the on-demand mock quote flow if enabled.
-2. Save the order in Supabase and sync its pricing snapshot. Start the age check for that order.
-3. Process payment in your existing gateway after a verified age decision. Reconcile capture and wait for Boxpressd to release fulfillment.
-4. Create a label once fulfillment is authorized. Save the returned result and refresh tracking or parcel status from the server.
-
-The initial release uses on-demand SDK calls. Outgoing developer webhooks are deferred. [Order and shipment status](/commerce-sdk/orders)
-
-If you received the optional Next.js/Supabase reference project, verify its `SHA256SUMS` and run `npm ci`. The project includes `SAMPLE-MAP.md` to locate the reusable files and a local simulation for checkout. The guides include copyable examples for use in an existing project.
+To work with the hosted APIs, start with [shipping rates](/commerce-sdk/shipping) and [standalone age verification](/commerce-sdk/age-verification). Hosted order sync, payment reconciliation, labels and tracking require separate availability checks. Outgoing developer webhooks remain deferred for the handoff.

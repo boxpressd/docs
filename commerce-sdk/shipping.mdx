@@ -1,56 +1,83 @@
 ---
 title: "Shipping and configured taxes"
-description: "Quote a checkout and bind its selected service to the order."
+description: "Quote manual or dynamic checkout rates and bind the selected rate to an order."
 ---
 
-Set the shipping origin, destinations and configured rates under **Commerce Options → Shipping & Delivery**. Set state rates under **Commerce Options → Taxes**. Connect approved Shippo credentials under **Integrations → Shippo → Manage connection → Test** where available. [Shippo](https://goshippo.com/)
+## Configure rates in Business Manager
+
+1. In the Developer Dashboard, link the venue under **Products & APIs → Commerce REST API**. Use the linked app’s Development key for Sandbox.
+2. In Business Manager, open **Commerce Options → Shipping & Delivery**. Set the ship-from address and include the checkout destination in the fulfillment profile.
+3. Edit the profile. Under **Storefront SDK rates**, select **Manual rates** or **Dynamic rates via Shippo**. For Shippo, select the allowed carrier services in the picker. Leaving the checkboxes empty uses the venue’s approved services.
+4. For dynamic quotes, connect Shippo through **Integrations → Shippo**. Make sure you select the credential environment that matches your requests.
+
+Sandbox uses Shippo Test. Production uses the venue’s Live Shippo connection and requires Live Commerce access and Seller eligibility. A rate quote previews the shipping cost. Label purchase and tracking use separate operations.
+
+## Quote the venue’s rate source
+
+The Cigar Maker reference demo includes the bundled SDK preview `0.1.0-rc.8.3`, which exposes `shipping.quoteCheckout`. Use the preview archive from your handoff package for the SDK example. The public npm prerelease `0.1.0-rc.8` can use the REST example below. For an explicit Shippo Test quote in that version, call `quotes.shipping.quoteOnDemand({ venueId, shipment, provider: "shippo" })`.
 
 ```ts
 import type { CommerceOnDemandShipment } from '@boxpressd/commerce-sdk'
-import { checkout } from './boxpressd'
+import { quotes } from './boxpressd'
 
-export async function quoteOrder(
-  venueId: number,
-  state: string,
-  taxableSubtotalMinor: number,
-  shipment?: CommerceOnDemandShipment,
-) {
-  const destination = { country: 'US', state } as const
-  const base = { venueId, currency: 'USD', destination } as const
-  return Promise.all([
-    shipment
-      ? checkout.shipping.quoteOnDemand({ venueId, shipment })
-      : checkout.shipping.quoteConfigured(base),
-    checkout.tax.quoteConfigured({ ...base, taxableSubtotalMinor }),
-  ])
+export function getShippingRates(venueId: number, shipment: CommerceOnDemandShipment) {
+  return quotes.shipping.quoteCheckout({ venueId, shipment })
 }
 ```
 
-Supply the full destination name, street, city, state, postal code and country for on-demand rates. Supply parcel dimensions in inches and weight in ounces. Derive the taxable subtotal from the server cart in integer cents. Save both quote IDs, the selected rate ID, the subtotal, and the shipment with the order. Keep the address and parcel identical when synchronizing. On expiry or shipment change, requote and present the revised total for approval.
+The default follows the fulfillment profile. If your app needs an explicit source, pass `provider: 'configured'` or `provider: 'shippo'` to `quoteCheckout`. An override still requires matching venue configuration and credentials.
 
-Local simulation covers configured rates, configured tax, on-demand quotes and parcel binding. When Boxpressd enables hosted Shippo Test access for your venue, use the same shipment input with the explicit provider selection below. Connect your approved Shippo Test account in Business Manager and approve the exact carrier service, destination and adult-signature capability first. Test rates may be placeholders. Live carrier pricing and postage require separate approval.
+### Use the REST API with the public prerelease
+
+Call this from your server. Authorize the checkout session and derive the venue ID on the server.
 
 ```ts
 import type { CommerceOnDemandShipment } from '@boxpressd/commerce-sdk'
-import { checkout } from './boxpressd'
+import { apiKey, baseUrl, environment } from './boxpressd'
 
-export function quoteShippoTest(venueId: number, shipment: CommerceOnDemandShipment) {
-  return checkout.shipping.quoteOnDemand({ venueId, shipment, provider: 'shippo' })
+export async function getShippingRates(venueId: number, shipment: CommerceOnDemandShipment) {
+  const response = await fetch(
+    new URL(`/v1/commerce/${environment}/venues/${venueId}/checkout-quote`, baseUrl),
+    {
+      method: 'POST',
+      headers: { 'x-boxpressd-api-key': apiKey, 'Content-Type': 'application/json' },
+      cache: 'no-store',
+      redirect: 'error',
+      signal: AbortSignal.timeout(22_000),
+      body: JSON.stringify({
+        service: 'shipping',
+        currency: 'USD',
+        destination: { country: shipment.destination.country, state: shipment.destination.state },
+        rateSource: 'business',
+        shipment,
+      }),
+    },
+  )
+  const result = await response.json()
+  if (!response.ok) throw new Error(result.message ?? result.error ?? 'Could not get shipping rates.')
+  return result.data
 }
 ```
+
+Provide the recipient, street, city, state, postal code and country. Specify parcel dimensions in inches and weight in ounces. The result includes rates with `rateId`, display name and `amountMinor` in cents. A `configured` source means the rates came from the fulfillment profile. A `dynamic` source means the rates came from the connected provider.
+
+For Sandbox, a `403` can indicate that the Development key does not belong to the app linked to the requested venue. A `409` means you should check the error for a missing connection, destination, shipping origin, profile or eligible services.
 
 ## Select and bind a rate
 
-Render the returned rates with the optional `components/ShippingMethods.tsx`. Treat the server's `rateId` as opaque. Use it as the selection key and validate the submitted value against the saved quote. Preserve `quoteId`, `expiresAt`, the authoritative amount and the shipment input together. Use the provider offer returned by fulfillment for reference. The merchant selects a rate ID from the quote, and the server resolves its bound offer.
-
-For provider-backed shipping, confirm eligible services after connecting the provider in Business Manager. The local simulation exercises the quote, binding and fulfillment steps. Keep rate and offer identifiers opaque.
+Keep the authoritative quote and selected rate on your server. Use `rateId` as an opaque selection key and validate it against the saved quote. Keep any returned `quoteId` and `expiresAt` with the original destination and parcel. Requote when the input changes or the quote expires. Ask the customer to approve the revised total before continuing.
 
 ## Quote configured tax
 
-Pass the taxable merchandise subtotal in minor units and save the returned tax quote ID alongside the shipping receipt. In the local example, configured tax applies to merchandise and excludes shipping. Hosted Commerce quotes are currently unavailable at the public API origin.
+Shipping rates can be requested independently of tax. When your checkout has access to configured tax, set the applicable state rates in Business Manager under **Commerce Options → Taxes**. Derive the taxable merchandise subtotal from the server cart and pass it in minor units.
 
-```sh
-node --env-file=.env.local examples/services.mjs tax FL 4300
+```ts
+const tax = await quotes.tax.quoteConfigured({
+  venueId,
+  destination: { country: 'US', state },
+  currency: 'USD',
+  taxableSubtotalMinor,
+})
 ```
 
-Find the quote helper and Route Handler adapter in the [reference examples](/commerce-sdk/getting-started#pilot-downloads).
+For an authorized order lifecycle, keep the shipping receipt, selected rate, tax quote and subtotal with the pricing snapshot. [Order and shipment status](/commerce-sdk/orders)

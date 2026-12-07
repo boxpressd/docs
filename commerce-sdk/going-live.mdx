@@ -3,23 +3,24 @@ title: "Prepare for production"
 description: "Validate configuration and approvals before enabling live checkout."
 ---
 
-The production Developer API origin is `https://api.boxpressd.com`. Hosted Commerce quote, sandbox order, and fulfillment routes are currently unavailable there. Use local simulation to develop against the published SDK.
+The production Developer API origin is `https://api.boxpressd.com`. Linked venues can request Sandbox shipping rates and standalone age verification there. Live access and the venue’s Live provider connections control which operations an app can run in production.
 
-- Confirm Seller access and the venue grant in Business Manager. Request scoped Live credentials only after Boxpressd confirms the authorized operations. Use the appropriate provider credentials in each environment.
-- Have the merchant verify capture, refunds and voids server-side. Bind evidence to the original order, amount, currency and approved gateway account.
-- Verify the provider account, carrier, service and destination restrictions. Confirm adult signature where required and which merchant account pays postage.
-- Verify on-demand quote, age, sync, label and status responses with scoped credentials. Confirm that existing paid orders remain accessible during rollback. Outgoing developer webhooks are deferred from the initial launch.
+- Confirm the venue link and Live Commerce access in the Developer Dashboard. Check Seller eligibility and each Live provider connection in Business Manager.
+- Confirm the merchant’s gateway and use server-verified capture and refund evidence. Keep transaction references bound to the original merchant, currency and order.
+- Verify the carrier, service and destination restrictions. Confirm adult signature where required and which account pays postage.
+- Verify each operation your checkout depends on, including order sync and fulfillment where enabled. Confirm that existing paid orders remain accessible during rollback.
 
-| Capability | Local simulation | Provider Sandbox/Test and Live |
+| Capability | Local simulation | Hosted Sandbox and Live |
 | --- | --- | --- |
-| Configured shipping and tax | Configured rates and tax calculations | Public API quote routes are currently unavailable. Set venue policies in Business Manager. |
-| Age verification | Order-bound synthetic decisions | Native checkout requires an authorized [AgeChecker](https://agechecker.net/) connection. Provider-backed SDK access is unavailable. |
-| Rates, labels and tracking | Simulated quotes, labels and shipment state | [Shippo](https://goshippo.com/) Business Test connectivity can discover carriers. RC8 supports provider-backed Shippo Test offers once the corresponding routes and merchant settings are approved. Hosted provider acceptance and Live shipping remain separate gates. |
-| External payment reconciliation | Simulated capture, refund and void | Live [Authorize.Net](https://www.authorize.net/) reconciliation requires a venue-scoped, read-only reporting authorization and hosted activation. |
-| Orders and status | Order sync, retry and shipment status | Hosted lifecycle requires activation. Read the results from the SDK and persist them in your order store. |
+| Shipping rates | Simulated configured and dynamic rates | Sandbox uses Shippo Test when the matching profile selects Shippo. Eligible Live requests use the venue’s Live connection. [Shipping rates](/commerce-sdk/shipping) |
+| Configured tax | Configured tax calculations | Tax can be quoted separately when that operation is enabled for your app. |
+| Age verification | Order-bound synthetic decisions | Standalone verification uses the mode’s AgeChecker connection. Live requires authorization. Photo ID upload uses the hostname approved for that credential. [Age verification](/commerce-sdk/age-verification) |
+| Labels and tracking | Simulated labels and shipment state | Test fulfillment eligibility and Live postage are separate from rate quotes. |
+| External payment reconciliation | Simulated capture, refund and void | Live [Authorize.Net](https://authorize.net/) reporting and reconciliation require a venue-scoped, read-only reporting authorization and hosted activation. |
+| Orders and status | Order sync, retries and shipment status | Hosted lifecycle operations require activation. Persist the returned state in your order store. |
 
 Simulated results cannot authorize real payments, satisfy live age verification, purchase postage or enable production fulfillment.
 
 ## Confirm the release candidate
 
-Pin the exact version and run your type checker, build and checkout tests. Keep Development and Live keys separate. The SDK uses `sandbox` with Development credentials and `production` for supported operations authorized with Live credentials. Verify each enabled operation before accepting live orders. [Reference examples](/commerce-sdk/getting-started#pilot-downloads)
+Pin the exact SDK version and run your type checker, build and checkout tests. Keep Development and Live keys separate. Verify each enabled operation before accepting live orders. [Reference examples](/commerce-sdk/getting-started#pilot-downloads)

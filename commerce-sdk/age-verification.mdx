@@ -1,11 +1,64 @@
 ---
 title: "Age verification"
-description: "Start and recover an order-bound AgeChecker verification."
+description: "Start a standalone or order-bound age check and read the server decision."
 ---
 
-In Business Manager, select your venue and open **Integrations → AgeChecker**. Use the credential environment approved for your checkout. Boxpressd-managed verification uses a broker connection. Merchant-owned keys, when supported, belong in that integration form. Your storefront uses the scoped Commerce SDK key.
+In Business Manager, select your venue and open **Integrations → AgeChecker**. Use the Sandbox credential for development. Live uses a separate Live connection and requires Live age-verification access. Choose the corresponding Development or Live API key for the linked app. Boxpressd-managed verification uses a broker connection. Enter merchant-owned keys in Business Manager when your integration supports them.
 
-Create and sync the merchant order first. Use its existing ID to start and read age verification. Collect only the checkout information your approved flow needs, including name, date of birth and address. Use the approved AgeChecker challenge to collect a photo ID if the provider requests one. Keep raw identity details out of application logs and webhook storage.
+## Start a standalone verification
+
+Use the Developer Commerce API when your storefront needs a verification decision before creating an order. Standalone verification works independently of shipping and tax quotes.
+
+Authorization belongs on your server. Bind a UUID to the checkout session and the submitted identity before making the first request. Reuse that UUID to refresh status or recover from an uncertain response. Use a new UUID for a new attempt with corrected identity details. Keep identity details, API keys and provider references out of application logs.
+
+```ts
+import type { CommerceAgeDecision, CommerceAgeIdentity } from '@boxpressd/commerce-sdk'
+import { apiKey, baseUrl, environment } from './boxpressd'
+
+type StartAgeVerification = {
+  identity: CommerceAgeIdentity
+  contactEmail: string
+}
+
+type StandaloneDecision = Pick<CommerceAgeDecision, 'status' | 'challenge'> & {
+  verificationId: string
+}
+
+export async function verification(
+  venueId: number,
+  verificationId: string,
+  input?: StartAgeVerification,
+): Promise<StandaloneDecision> {
+  const path = `/v1/commerce/${environment}/venues/${venueId}/age-verifications/${verificationId}`
+  const response = await fetch(new URL(path, baseUrl), {
+    method: input ? 'POST' : 'GET',
+    headers: { 'x-boxpressd-api-key': apiKey, 'Content-Type': 'application/json' },
+    cache: 'no-store',
+    redirect: 'error',
+    signal: AbortSignal.timeout(22_000),
+    ...(input && { body: JSON.stringify(input) }),
+  })
+  const result = await response.json()
+  if (!response.ok) throw new Error(result.message ?? result.error ?? 'Could not confirm age verification.')
+  if (result.data?.verificationId !== verificationId ||
+      !['pending', 'verified', 'failed', 'expired'].includes(result.data.status)) {
+    throw new Error('Unexpected verification result.')
+  }
+  return result.data
+}
+```
+
+On `POST`, send `identity` with `firstName`, `lastName`, `dateOfBirth` in `YYYY-MM-DD` format, and the US residential `address`, `city`, `state` and `zip`. Include `contactEmail` alongside `identity`. A browser can check the minimum age for immediate feedback. The server enforces the minimum age before submitting to the provider.
+
+When the provider requires a photo ID, the response is `pending` and includes a challenge with `provider`, `reference`, `publicKey` and `expiresAt`. Open the provider’s upload prompt with that challenge. A popup callback can trigger a server-side `GET` with the same UUID. Continue only after the server returns `verified` for the active attempt. Keep checkout on hold for `pending` or `failed`. On expiry, start a new attempt when the server and provider allow it.
+
+Sandbox photo ID upload on `localhost` requires a separate AgeChecker website key authorized for `localhost`. Use approved test identities and documents. Live photo ID upload requires the authorized storefront domain.
+
+A `404 age_verification_not_found` means no attempt exists for that UUID. A `403 commerce_access_denied` calls for checking the app key and venue link. A `409 age_provider_not_connected` calls for checking the provider credentials for that mode. After a timeout or `503`, read status for the same UUID before starting another attempt.
+
+## Verify an existing order
+
+For an authorized order-bound workflow, create and sync the order first. Use its ID with the SDK methods below. Local simulation can exercise order-bound outcomes.
 
 ```ts
 import type { CommerceAgeStart } from '@boxpressd/commerce-sdk'
@@ -20,17 +73,4 @@ export function refreshOrderAgeCheck(venueId: number, orderId: string) {
 }
 ```
 
-Authorize the caller and derive the venue and order on your server before invoking either function. A browser callback can trigger a status refresh. Await the server's verified decision for that order before continuing. Keep a pending challenge attached to the same order across refreshes. On expiry, read the existing decision and restart for that order when allowed. Denials leave the order ineligible. Returning-customer reuse depends on the provider and Boxpressd's server-side policy for the new order.
-
-Use local simulation to exercise order-bound decisions. Provider-backed SDK checks are currently unavailable at the public API origin. AgeChecker connectivity requires an approved broker account or merchant-owned credentials authorized for the selected provider environment. [AgeChecker](https://agechecker.net/)
-
-## Handle the decision in checkout
-
-The reusable ZIP provides `lib/checkout.ts`, the App Router handler adapter in `lib/checkout-route.ts`, and the optional `components/AgeStatus.tsx`. Authorize the session, validate the input and resolve the saved order before invoking the adapter. For initiation provide first and last name, date of birth, street address, city, state, ZIP and contact email.
-
-- **Pending** Keep the order on hold. When Boxpressd supplies a challenge, use the approved photo ID prompt and refresh the decision server-side.
-- **Verified** Continue for the order in the response. For a returning shopper, use the new order's server decision before allowing reuse.
-- **Failed** Keep payment and fulfillment on hold. Handle the denial through the approved merchant support flow.
-- **Expired** Read status after a timeout or expiry. Restart for the same order only when the server and provider allow it.
-
-Simulation uses synthetic decisions. Before enabling provider-backed checkout, confirm that the configured account supports the required pending, identity challenge and returning-customer flows. [Reference examples](/commerce-sdk/getting-started#pilot-downloads)
+Derive the venue and order from the authorized checkout session. Keep the pending challenge attached to that order across refreshes. Any reuse of a returning shopper’s verification depends on the provider and the authoritative server decision for the new order. [Reference examples](/commerce-sdk/getting-started#pilot-downloads)
