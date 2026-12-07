@@ -3,22 +3,34 @@ title: "Get started with the Commerce SDK"
 description: "Connect an independent Next.js storefront to an authorized Boxpressd venue."
 ---
 
-Use the Commerce SDK from your Next.js server. Keep your storefront, Supabase database, and existing payment checkout. You can start local mock development immediately without Boxpressd credentials or a Boxpressd Sites subscription. Hosted development requires an authorized staging venue, a linked Development application, and active Seller access.
+Use the Commerce SDK from your Next.js server. Keep your storefront, order database, and existing payment checkout. Start with local simulation and synthetic orders. A Boxpressd Sites subscription is optional. Connected operations require active Seller access and a grant for the specific venue.
 
-1. Sign in to [Business Manager](https://business.boxpressd.com/) using Boxpressd Accounts. Confirm that you can manage the venue and that Seller access is active.
-2. In the [Developer Dashboard](https://developers.boxpressd.com), create a **Development** application. In Business Manager, link the application to the venue under **Commerce Options → Developer Apps**. Confirm the persistent grant before creating API credentials.
-3. After Boxpressd approves your merchant-specific staging access and verifies tenant isolation, obtain separate Development keys for **Shipping and tax quotes** and **Sandbox order operations**. Keep both keys on the server. Set both API origins to `https://staging-api.boxpressd.com` and initialize both SDK clients with `environment: "sandbox"`.
-4. Download the versioned archive and complete Next.js/Supabase project supplied with your onboarding package. In the extracted reference project, run the following commands with Node.js 20 or newer.
+1. Sign in with the Boxpressd account authorized to manage your venue. Select that venue and confirm Seller access. [Business Manager](https://business.boxpressd.com/)
+2. Use an **Owner** or **Admin** account to create or select a **Development** application. Copy its application ID. In Business Manager, use **Commerce Options → Developer Apps → Connect app** when enabled for your venue, enter the ID, and confirm the connection. [Developer Dashboard](https://developers.boxpressd.com/)
+3. After Boxpressd confirms access, open the application's **API credentials** and select **Development**. Create separate credentials for **Shipping and tax quotes** and **Sandbox order operations** when those purposes are offered. Use separate Live credentials for any operations explicitly authorized for production.
+4. Install the exact prerelease from npm in your Next.js project with Node.js 20 or newer.
 
 ```sh
-sha256sum -c SHA256SUMS
-npm ci
+npm install --save-exact @boxpressd/commerce-sdk@0.1.0-rc.8
 ```
 
-The designated development release is `@boxpressd/commerce-sdk@0.1.0-rc.5`. Its source commit is `7db101d3c1cc1fee63a9951a626c4040a070f564` and its SHA-256 is `c1df00ff551f595aabc84264c2ee5652ddacab9f36dabd04be66e77408ed4791`. Verify the archive and copy it into your existing Next.js project. Run this command, which supersedes the older example in the archive’s README.
+```json
+{
+  "dependencies": {
+    "@boxpressd/commerce-sdk": "0.1.0-rc.8"
+  }
+}
+```
 
-```sh
-npm install ./boxpressd-commerce-sdk-0.1.0-rc.5.tgz
+The production Developer API origin is `https://api.boxpressd.com`. Commerce quote and order routes are currently unavailable on that host. Use local simulation while hosted access is unavailable.
+
+When hosted access is enabled for your operations, put the corresponding values in your server environment or `.env.local`. Keep secrets out of browser bundles and `NEXT_PUBLIC_*` variables.
+
+```dotenv
+BOXPRESSD_QUOTE_API_URL=https://api.boxpressd.com
+BOXPRESSD_COMMERCE_API_URL=https://api.boxpressd.com
+BOXPRESSD_QUOTE_KEY=
+BOXPRESSD_COMMERCE_KEY=
 ```
 
 ```ts
@@ -38,17 +50,19 @@ export const checkout = createCommerceClient({
 })
 ```
 
-Use the sample's `.env.example` as the configuration reference. The supplied `SAMPLE-MAP.md` links each feature to its reusable source. Use fixture mode for local mock development. Use hosted mode only after you receive authorized Development credentials.
+Use `environment: 'sandbox'` with Development credentials. The SDK also accepts `environment: 'production'` for supported contracts with Live authorization. Some operations are available only in Sandbox. Provider credentials in Business Manager control the provider connection independently. [Availability and activation](/commerce-sdk/going-live)
 
-The frozen RC5 app passed clean-install and local browser checks with mocked providers. An independent checkout also passed against hosted staging with mocked providers. Provider-specific and production availability are listed in the [activation guide](/commerce-sdk/going-live).
+<span id="pilot-downloads"></span>
 
-## Pilot downloads
+## Reference examples
 
-Use the App Router and TypeScript `moduleResolution: "bundler"`. Copy `.env.example` to `.env.local` and add the values issued for your venue. Keep keys, the Supabase service role key and the webhook signing secret in the server runtime.
+Use the App Router and TypeScript `moduleResolution: "bundler"`. Keep SDK credentials and the database service role on the server. Use the local simulation examples to test these steps with synthetic orders.
 
 1. Use configured shipping and tax to price the server-side cart. Then integrate the on-demand mock quote flow if enabled.
 2. Save the order in Supabase and sync its pricing snapshot. Start the age check for that order.
 3. Process payment in your existing gateway after a verified age decision. Reconcile capture and wait for Boxpressd to release fulfillment.
-4. Register the signed webhook receiver and test shipment updates and retries.
+4. Create a label once fulfillment is authorized. Save the returned result and refresh tracking or parcel status from the server.
 
-Open `START-HERE.md` in the authorized pilot handoff. Its download links point to the standalone Next.js/Supabase ZIP and the reusable-files ZIP. The first includes the versioned SDK, checksum and lockfile. The second includes `SAMPLE-MAP.md` and the server and React examples you can copy individually. Run `npm run dev` for a local preview or `npx playwright install chromium` followed by `npm run test:browser` for a self-contained mock checkout test.
+The initial release uses on-demand SDK calls. Outgoing developer webhooks are deferred. [Order and shipment status](/commerce-sdk/orders)
+
+If you received the optional Next.js/Supabase reference project, verify its `SHA256SUMS` and run `npm ci`. The project includes `SAMPLE-MAP.md` to locate the reusable files and a local simulation for checkout. The guides include copyable examples for use in an existing project.

@@ -3,25 +3,23 @@ title: "Prepare for production"
 description: "Validate configuration and approvals before enabling live checkout."
 ---
 
-- Confirm the approved production OAuth issuer and Commerce API base URLs with Boxpressd. Use issued production keys with the venue and scopes verified. Development keys, mock providers and staging data targets belong in the protected staging environment.
-- Confirm active Seller access, the billing period and the production entitlement path.
-- Confirm the merchant's gateway and use server-verified capture and refund evidence. Keep transaction references bound to the original merchant, currency and order.
-- Verify the approved age-provider account and shipping carrier service. Obtain adult-signature, product and destination approval and confirm which account pays postage.
-- Register the production webhook and verify signed delivery, acknowledgments, retries and recovery. Configure customer notifications so each event is sent by one system.
-- Confirm database migration order, provider and queue alerting, and access to existing paid orders during rollback. Enable new orders only after production approval.
+The production Developer API origin is `https://api.boxpressd.com`. Hosted Commerce quote, sandbox order, and fulfillment routes are currently unavailable there. Use local simulation to develop against the published SDK.
 
-| Capability | Verified environment |
-| --- | --- |
-| Independent App Router example and webhook receiver | Local fixture using frozen RC5 |
-| Configured quotes, independent checkout and Business Orders | Hosted staging using approved mock providers |
-| Shippo Test connection and carrier discovery | Hosted Business Integrations |
-| Actual AgeChecker decisions, Shippo checkout rating and Authorize.Net reporting | Provider acceptance pending |
-| Live order lifecycle and activation | Production acceptance pending |
+- Confirm Seller access and the venue grant in Business Manager. Request scoped Live credentials only after Boxpressd confirms the authorized operations. Use the appropriate provider credentials in each environment.
+- Have the merchant verify capture, refunds and voids server-side. Bind evidence to the original order, amount, currency and approved gateway account.
+- Verify the provider account, carrier, service and destination restrictions. Confirm adult signature where required and which merchant account pays postage.
+- Verify on-demand quote, age, sync, label and status responses with scoped credentials. Confirm that existing paid orders remain accessible during rollback. Outgoing developer webhooks are deferred from the initial launch.
 
-See the separately supplied onboarding package for the complete project, individual files, and protected demonstration access.
+| Capability | Local simulation | Provider Sandbox/Test and Live |
+| --- | --- | --- |
+| Configured shipping and tax | Configured rates and tax calculations | Public API quote routes are currently unavailable. Set venue policies in Business Manager. |
+| Age verification | Order-bound synthetic decisions | Native checkout requires an authorized [AgeChecker](https://agechecker.net/) connection. Provider-backed SDK access is unavailable. |
+| Rates, labels and tracking | Simulated quotes, labels and shipment state | [Shippo](https://goshippo.com/) Business Test connectivity can discover carriers. RC8 supports provider-backed Shippo Test offers once the corresponding routes and merchant settings are approved. Hosted provider acceptance and Live shipping remain separate gates. |
+| External payment reconciliation | Simulated capture, refund and void | Live [Authorize.Net](https://www.authorize.net/) reconciliation requires a venue-scoped, read-only reporting authorization and hosted activation. |
+| Orders and status | Order sync, retry and shipment status | Hosted lifecycle requires activation. Read the results from the SDK and persist them in your order store. |
 
-Never use mock payment or verification evidence to accept live orders or release them for fulfillment.
+Simulated results cannot authorize real payments, satisfy live age verification, purchase postage or enable production fulfillment.
 
 ## Confirm the release candidate
 
-Use the SDK archive designated for your environment. Check its checksum, pin the exact file, refresh the lockfile, then run the type checker, production build and browser checks. Repeat provider and signed delivery acceptance against that candidate with scoped accounts. Check the [pilot downloads](/commerce-sdk/getting-started#pilot-downloads) for the current development baseline.
+Pin the exact version and run your type checker, build and checkout tests. Keep Development and Live keys separate. The SDK uses `sandbox` with Development credentials and `production` for supported operations authorized with Live credentials. Verify each enabled operation before accepting live orders. [Reference examples](/commerce-sdk/getting-started#pilot-downloads)

@@ -3,7 +3,7 @@ title: "Shipping and configured taxes"
 description: "Quote a checkout and bind its selected service to the order."
 ---
 
-Set the shipping origin, allowed destinations, configured rates and state tax rates in Business Manager. To connect Shippo, use **Integrations → Shippo → Manage connection → Test** with a merchant-approved test key. The connection check discovers eligible carrier accounts. Checkout rating, label purchase, and shipping eligibility have separate acceptance gates.
+Set the shipping origin, destinations and configured rates under **Commerce Options → Shipping & Delivery**. Set state rates under **Commerce Options → Taxes**. Connect approved Shippo credentials under **Integrations → Shippo → Manage connection → Test** where available. [Shippo](https://goshippo.com/)
 
 ```ts
 import type { CommerceOnDemandShipment } from '@boxpressd/commerce-sdk'
@@ -28,20 +28,29 @@ export async function quoteOrder(
 
 Supply the full destination name, street, city, state, postal code and country for on-demand rates. Supply parcel dimensions in inches and weight in ounces. Derive the taxable subtotal from the server cart in integer cents. Save both quote IDs, the selected rate ID, the subtotal, and the shipment with the order. Keep the address and parcel identical when synchronizing. On expiry or shipment change, requote and present the revised total for approval.
 
-**Evidence.** Hosted staging covers configured rates, configured taxes and simulated on-demand quotes, including quote and parcel binding. Merchant Test carrier discovery has been observed in Business Integrations. Actual Shippo ratings, provider labels and tracking through both checkout paths are pending. Check carrier and destination eligibility, adult signature and merchant-direct postage before enabling a live method.
+Local simulation covers configured rates, configured tax, on-demand quotes and parcel binding. When Boxpressd enables hosted Shippo Test access for your venue, use the same shipment input with the explicit provider selection below. Connect your approved Shippo Test account in Business Manager and approve the exact carrier service, destination and adult-signature capability first. Test rates may be placeholders. Live carrier pricing and postage require separate approval.
+
+```ts
+import type { CommerceOnDemandShipment } from '@boxpressd/commerce-sdk'
+import { quotes } from './boxpressd'
+
+export function quoteShippoTest(venueId: number, shipment: CommerceOnDemandShipment) {
+  return quotes.shipping.quoteOnDemand({ venueId, shipment, provider: 'shippo' })
+}
+```
 
 ## Select and bind a rate
 
-Render the returned rates with the optional `components/ShippingMethods.tsx`. Treat the server's `rateId` as opaque and use it as the selection key and validate the submitted value against the saved quote. Preserve `quoteId`, `expiresAt`, the authoritative amount and the shipment input together. Use the provider offer returned by fulfillment for reference. The merchant selects a rate ID from the quote, and the server resolves its bound offer.
+Render the returned rates with the optional `components/ShippingMethods.tsx`. Treat the server's `rateId` as opaque. Use it as the selection key and validate the submitted value against the saved quote. Preserve `quoteId`, `expiresAt`, the authoritative amount and the shipment input together. Use the provider offer returned by fulfillment for reference. The merchant selects a rate ID from the quote, and the server resolves its bound offer.
 
-Create a Shippo account if needed, generate an approved Test key there, and connect it under the venue's **Integrations → Shippo → Manage connection → Test**. Confirm carrier discovery and configure the origin and eligible services. The RC5 mock returns `shippo_mock` identifiers. Provider-backed identifiers require a compatible designated SDK and explicit approval before use. The intended checkout sequence remains quote, bind, release and fulfill.
+For provider-backed shipping, confirm eligible services after connecting the provider in Business Manager. The local simulation exercises the quote, binding and fulfillment steps. Keep rate and offer identifiers opaque.
 
 ## Quote configured tax
 
-Set your applicable state rates in Business Manager. Pass the taxable merchandise subtotal in minor units and save the returned tax quote ID alongside the shipping receipt. The RC5 fixture uses the merchandise subtotal and excludes shipping from this calculation. Run the included `examples/services.mjs` against an authorized development environment.
+Pass the taxable merchandise subtotal in minor units and save the returned tax quote ID alongside the shipping receipt. In the local example, configured tax applies to merchandise and excludes shipping. Hosted Commerce quotes are currently unavailable at the public API origin.
 
 ```sh
 node --env-file=.env.local examples/services.mjs tax FL 4300
 ```
 
-Find the quote helper and Route Handler adapter in the [pilot downloads](/commerce-sdk/getting-started#pilot-downloads).
+Find the quote helper and Route Handler adapter in the [reference examples](/commerce-sdk/getting-started#pilot-downloads).

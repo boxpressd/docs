@@ -3,7 +3,7 @@ title: "External payments"
 description: "Keep merchant-managed Authorize.Net checkout and reconcile verified payment evidence."
 ---
 
-Keep the existing Authorize.Net integration on your server. Use the authorized gateway account, environment and order reference when creating the payment. Use the synchronized amount and currency. Verify the transaction with Authorize.Net on the server before submitting its reference to Boxpressd.
+Keep your Authorize.Net integration on your server. The example models reconciliation after merchant-managed payment. You can exercise it with local simulation. Hosted SDK reconciliation is currently unavailable at the public API origin.
 
 ```ts
 import { checkout } from './boxpressd'
@@ -18,10 +18,10 @@ Use the same transaction ID on retries. On a timeout or pending result, resolve 
 
 Issue refunds and voids through the merchant's gateway. Once verified, synchronize their references using `payments.reconcileRefund` or `payments.reconcileCancellation`. Retain the original transaction binding and original account. The SDK reconciliation methods record evidence and make the corresponding order-state decision.
 
-**Evidence.** Hosted independent checkout used simulated external capture and reversal references. The actual read-only Authorize.Net reporting candidate still needs an authorized venue-account binding, restricted service caller and sandbox verification. The Boxpressd-hosted payment form is optional for this integration.
+Provider-backed reconciliation requires Boxpressd to authorize a read-only reporting connection for the exact venue, gateway account and environment. Hosted payment fields are unnecessary for independent payment processing.
 
 ## Verify the existing gateway transaction
 
 Authorize read-only reporting for the exact gateway account, environment and linked Boxpressd venue. Resolve the gateway transaction from the merchant server's saved attempt. Retrieve the transaction details and match the account, external order reference, amount and currency before submitting the reference for reconciliation. A browser success flag or signed payment notification can trigger this lookup. Hold fulfillment until the SDK returns `fulfillment_released`. [Authorize.Net transaction reporting](https://developer.authorize.net/api/reference/features/transaction-reporting.html)
 
-The mock fixture covers capture, refund and void. Before live activation, exercise actual reporting in the authorized account, including mismatched references, a repeated transaction, and reversals tied to the original capture. Follow `AUTHORIZE-NET.md` and `lib/payment-reconciliation.ts` in the [pilot downloads](/commerce-sdk/getting-started#pilot-downloads).
+Local simulation covers capture, refund and void evidence. Before live activation, exercise actual reporting in the authorized account with mismatched references, repeated transactions and reversals tied to the original capture. [Reference examples](/commerce-sdk/getting-started#pilot-downloads)
